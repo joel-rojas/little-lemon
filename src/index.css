@@ -1,13 +1,173 @@
+/* ============================================================================
+   Little Lemon — design tokens
+   ========================================================================= */
+
+:root {
+  /* ---- Color ------------------------------------------------------------ */
+  --color-green: #495e57;        /* primary — hero bg, headings */
+  --color-yellow: #f4ce14;       /* primary — buttons, hero title */
+  --color-salmon: #ee9972;       /* secondary — card prices */
+  --color-cream: #edefee;        /* highlight light — cards, footer */
+  --color-charcoal: #333333;     /* highlight dark — body text */
+  --color-white: #ffffff;
+
+  /* ---- Type families ---------------------------------------------------- */
+  --font-display: "Markazi Text", Georgia, "Times New Roman", serif;
+  --font-body: "Karla", Helvetica, Arial, sans-serif;
+
+  /* ---- Type scale ------------------------------------------------------- */
+  --fs-display:    4rem;       --lh-display:    4.8rem;      /* 64 / 76.8  */
+  --fs-subtitle:   2.5rem;     --lh-subtitle:   3rem;        /* 40 / 48    */
+  --fs-section:    2.25rem;    --lh-section:    2.7rem;      /* 36 / 43.2  */
+  --fs-card-title: 1.5rem;     --lh-card-title: 1.35rem;     /* 24 / 21.6  */
+  --fs-lead:       1.125rem;   --lh-lead:       1.3125rem;   /* 18 / 21    */
+  --fs-body:       1rem;       --lh-body:       1.16875rem;  /* 16 / 18.7  */
+  --fs-small:      0.875rem;   --lh-small:      1.025rem;    /* 14 / 16.4  */
+  --fs-delivery:   1.25rem;    --lh-delivery:   1.4625rem;   /* 20 / 23.4  */
+
+  /* ---- Weights ---------------------------------------------------------- */
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-bold: 700;
+  --fw-extrabold: 800;
+
+  /* ---- Spacing ---------------------------------------------------------- */
+  --space-3xs: 4px;
+  --space-2xs: 8px;
+  --space-xs: 12px;
+  --space-sm: 16px;
+  --space-md: 20px;
+  --space-base: 24px;
+  --space-lg: 32px;
+  --space-xl: 40px;
+  --space-2xl: 48px;
+  --space-3xl: 56px;
+  --space-4xl: 60px;
+
+  /* ---- Radius ------------------------------------------------------------ */
+  --radius-12: 12px;
+  --radius-16: 16px;
+
+  /* ---- Layout ----------------------------------------------------------- */
+  --container: 860px;
+  --container-footer: 936px;
+  --nav-height: 76px;
+  --nav-height-mobile: 80px;
+  --page-gutter: var(--space-sm);
+}
+
+/* ============================================================================
+   Reset
+   ========================================================================= */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body,
+h1, h2, h3, h4, h5, h6,
+p, figure, blockquote, dl, dd {
+  margin: 0;
+}
+
+ul[class],
+ol[class] {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+img,
+picture,
+svg,
+video {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* ============================================================================
+   Base typography
+   ========================================================================= */
+
 body {
   margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
+  background-color: var(--color-white);
+  color: var(--color-charcoal);
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  font-weight: var(--fw-regular);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
+h1, h2, h3 {
+  font-family: var(--font-display);
+  font-weight: var(--fw-medium);
+}
+
 code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
-    monospace;
+  font-family: source-code-pro, Menlo, Monaco, Consolas, "Courier New", monospace;
+}
+
+/* ============================================================================
+   Layout primitives
+   ========================================================================= */
+
+.container {
+  width: min(100% - (var(--page-gutter) * 2), var(--container));
+  margin-inline: auto;
+}
+
+.container--footer {
+  width: min(100% - (var(--page-gutter) * 2), var(--container-footer));
+  margin-inline: auto;
+}
+
+/* ============================================================================
+   Accessibility
+   ========================================================================= */
+
+:focus-visible {
+  outline: 3px solid var(--color-green);
+  outline-offset: 2px;
+}
+
+.visually-hidden:not(:focus):not(:active) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
