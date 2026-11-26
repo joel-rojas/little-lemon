@@ -1,0 +1,40 @@
+/* ==========================================================================
+   Shared link
+   Figma: nav links Karla 700/18 #000000; footer links Karla 500/18 #000000.
+   ========================================================================== */
+
+.link {
+  display: inline-block;
+  font-family: var(--font-body);
+  color: var(--color-black);
+  text-decoration: none;
+}
+
+.link:hover,
+.link:focus-visible {
+  color: var(--color-green);
+}
+
+/* ---- Variants ----------------------------------------------------------- */
+
+.link--nav {
+  font-size: var(--fs-lead);          /* 18px */
+  line-height: var(--lh-lead);
+  font-weight: var(--fw-bold);        /* 700 */
+}
+
+.link--footer {
+  font-size: var(--fs-lead);          /* 18px */
+  line-height: var(--lh-lead);
+  font-weight: var(--fw-medium);      /* 500 */
+}
+
+.link--footer:hover,
+.link--footer:focus-visible {
+  text-decoration: underline;
+}
+
+.link--plain {
+  font: inherit;
+  color: inherit;
+}

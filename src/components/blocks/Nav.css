@@ -1,0 +1,130 @@
+/* ==========================================================================
+   Primary navigation
+   Mobile-first. Figma: mobile bar 428x80 (node 2619:127), desktop bar
+   1440x76 (node 2568:500).
+   ========================================================================== */
+
+.nav {
+  background-color: var(--color-white);
+}
+
+.nav__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--nav-height-mobile);     /* 80px */
+  gap: var(--space-md);
+}
+
+/* ---- Logo --------------------------------------------------------------- */
+
+.nav__logo {
+  display: block;
+  flex: none;
+}
+
+.nav__logo img {
+  width: 148px;                              /* Figma mobile logo box */
+  height: auto;
+}
+
+/* ---- Icon buttons (mobile only) ----------------------------------------- */
+
+.nav__toggle,
+.nav__basket {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+/* The Figma colours these two differently: the menu glyph is black, the
+   basket is the brand green. */
+.nav__toggle {
+  color: var(--color-black);
+}
+
+.nav__basket {
+  color: var(--color-green);
+}
+
+.nav__toggle .nav__icon {
+  width: 35px;
+  height: 25px;
+}
+
+.nav__icon--basket {
+  width: 46px;
+  height: 44px;
+}
+
+/* ---- Links -------------------------------------------------------------- */
+
+/*  Link typography now lives in shared/link.css (variant "nav"). */
+
+/*  No active-page treatment: the Figma does not draw one. aria-current is
+    still set in the markup for screen readers. Revisit in Phase 4, when
+    routing makes "current page" actually vary. */
+
+/*  Mobile: the list is a panel that drops out of the bar. It is collapsed
+    with `display: none` rather than opacity so that its links stay out of
+    the tab order while hidden. */
+.nav__links {
+  display: none;
+}
+
+.nav__links--open {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-base);
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--nav-height-mobile);
+  z-index: 10;
+  padding: var(--space-base) var(--space-sm);
+  background-color: var(--color-white);
+  border-top: 1px solid var(--color-cream);
+  box-shadow: 0 12px 24px rgb(0 0 0 / 12%);
+}
+
+/* ==========================================================================
+   Desktop — from 768px the full link row replaces the menu/basket controls
+   ========================================================================== */
+
+@media (min-width: 768px) {
+  .nav__inner {
+    min-height: var(--nav-height);           /* 76px */
+    justify-content: space-between;
+    gap: var(--space-4xl);                   /* 60px, per Figma */
+  }
+
+  .nav__toggle,
+  .nav__basket {
+    display: none;
+  }
+
+  .nav__logo img {
+    width: 202px;                            /* Figma desktop logo box */
+  }
+
+  /*  Reset the mobile panel back to an inline row. Every positioning
+      property set by --open has to be undone, since that class stays on
+      the element if the menu was opened at a narrow width and the viewport
+      was then widened. */
+  .nav__links,
+  .nav__links--open {
+    display: flex;
+    flex-direction: row;
+    position: static;
+    gap: var(--space-xl);                    /* 40px, per Figma */
+    padding: 0;
+    background: none;
+    border-top: 0;
+    box-shadow: none;
+  }
+}

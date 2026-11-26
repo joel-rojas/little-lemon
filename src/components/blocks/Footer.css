@@ -1,0 +1,78 @@
+/* ==========================================================================
+   Site footer ("bottom navigation" in the Figma)
+   ========================================================================== */
+
+.footer {
+  background-color: var(--color-footer-bg);
+  padding-block: var(--space-xl);
+}
+
+.footer__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xl);
+}
+
+.footer__logo {
+  width: 100px;
+  height: auto;
+  flex: none;
+}
+
+.footer__columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--space-base) var(--space-md);
+  width: 100%;
+}
+
+.footer__column {
+  min-width: 0;
+}
+
+.footer__heading {
+  font-family: var(--font-body);
+  font-size: var(--fs-lead);
+  line-height: var(--lh-lead);
+  font-weight: var(--fw-bold);
+  color: var(--color-black);
+  margin-bottom: var(--space-2xs);
+}
+
+.footer__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/*  Link typography now lives in shared/link.css (variant "footer"). */
+
+/* ==========================================================================
+   Desktop — logo beside the columns, as drawn
+   ========================================================================== */
+
+@media (min-width: 768px) {
+  .footer {
+    padding-block: var(--space-4xl) 66px;    
+  }
+
+  .footer__inner {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: var(--space-4xl);
+  }
+
+  .footer__logo {
+    width: 162px;
+  }
+
+  .footer__columns {
+    grid-template-columns: 222px 222px 172px;
+    gap: var(--space-md);
+    width: auto;
+  }
+}

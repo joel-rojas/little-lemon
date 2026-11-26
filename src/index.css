@@ -10,20 +10,23 @@
   --color-cream: #edefee;        /* highlight light — cards, footer */
   --color-charcoal: #333333;     /* highlight dark — body text */
   --color-white: #ffffff;
+  --color-black: #000000;        /* nav + footer link text, per Figma */
+  --color-footer-bg: #d9d9d9;    /* footer background. Looks like a Figma
+                                    default grey, but it is what is drawn. */
 
   /* ---- Type families ---------------------------------------------------- */
   --font-display: "Markazi Text", Georgia, "Times New Roman", serif;
   --font-body: "Karla", Helvetica, Arial, sans-serif;
 
   /* ---- Type scale ------------------------------------------------------- */
-  --fs-display:    4rem;       --lh-display:    4.8rem;      /* 64 / 76.8  */
-  --fs-subtitle:   2.5rem;     --lh-subtitle:   3rem;        /* 40 / 48    */
-  --fs-section:    2.25rem;    --lh-section:    2.7rem;      /* 36 / 43.2  */
-  --fs-card-title: 1.5rem;     --lh-card-title: 1.35rem;     /* 24 / 21.6  */
-  --fs-lead:       1.125rem;   --lh-lead:       1.3125rem;   /* 18 / 21    */
-  --fs-body:       1rem;       --lh-body:       1.16875rem;  /* 16 / 18.7  */
-  --fs-small:      0.875rem;   --lh-small:      1.025rem;    /* 14 / 16.4  */
-  --fs-delivery:   1.25rem;    --lh-delivery:   1.4625rem;   /* 20 / 23.4  */
+  --fs-display:    4rem;       --lh-display:    4.8rem;
+  --fs-subtitle:   2.5rem;     --lh-subtitle:   3rem;
+  --fs-section:    2.25rem;    --lh-section:    2.7rem;
+  --fs-card-title: 1.5rem;     --lh-card-title: 1.35rem;
+  --fs-lead:       1.125rem;   --lh-lead:       1.3125rem;
+  --fs-body:       1rem;       --lh-body:       1.16875rem;
+  --fs-small:      0.875rem;   --lh-small:      1.025rem;
+  --fs-delivery:   1.25rem;    --lh-delivery:   1.4625rem;
 
   /* ---- Weights ---------------------------------------------------------- */
   --fw-regular: 400;
@@ -50,7 +53,7 @@
 
   /* ---- Layout ----------------------------------------------------------- */
   --container: 860px;
-  --container-footer: 936px;
+  --container-wide: 905px;
   --nav-height: 76px;
   --nav-height-mobile: 80px;
   --page-gutter: var(--space-sm);
@@ -76,8 +79,7 @@ p, figure, blockquote, dl, dd {
   margin: 0;
 }
 
-ul[class],
-ol[class] {
+:where(ul[class], ol[class]) {
   margin: 0;
   padding: 0;
   list-style: none;
@@ -138,8 +140,8 @@ code {
   margin-inline: auto;
 }
 
-.container--footer {
-  width: min(100% - (var(--page-gutter) * 2), var(--container-footer));
+.container--wide {
+  width: min(100% - (var(--page-gutter) * 2), var(--container-wide));
   margin-inline: auto;
 }
 
@@ -170,4 +172,21 @@ code {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+.skip-link {
+  position: absolute;
+  left: var(--space-sm);
+  top: var(--space-sm);
+  z-index: 100;
+  padding: var(--space-2xs) var(--space-sm);
+  border-radius: var(--radius-12);
+  background-color: var(--color-green);
+  color: var(--color-white);
+  font-weight: var(--fw-bold);
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: translateY(0);
 }
