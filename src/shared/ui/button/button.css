@@ -31,8 +31,10 @@
 }
 
 .btn--primary:hover:not(:disabled),
-.btn--primary:focus-visible {
-  background-color: var(--color-salmon);
+.btn--primary:focus-visible,
+.btn--primary:active:not(:disabled) {
+  background-color: var(--color-black);
+  color: var(--color-white);
 }
 
 .btn--pill {
@@ -50,8 +52,9 @@
 }
 
 .btn--pill:hover:not(:disabled),
-.btn--pill:focus-visible {
-  background-color: var(--color-green);
+.btn--pill:focus-visible,
+.btn--pill:active:not(:disabled) {
+  background-color: var(--color-black);
   color: var(--color-white);
 }
 
