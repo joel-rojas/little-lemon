@@ -1,9 +1,9 @@
 import React, { useEffect, useRef, useState } from "react";
-import Logo from "../icons/Logo";
-import MenuIcon from "../icons/MenuIcon";
-import BasketIcon from "../icons/BasketIcon";
-import Link from "../shared/link";
-import navLinks from "./navLinks";
+import Logo from "../../shared/icons/Logo";
+import MenuIcon from "../../shared/icons/MenuIcon";
+import BasketIcon from "../../shared/icons/BasketIcon";
+import Link from "../../shared/ui/link/link";
+import navLinks from "../navLinks";
 import "./Nav.css";
 
 export default function Nav() {

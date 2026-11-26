@@ -1,14 +1,16 @@
 import './App.css';
-import Header from './components/blocks/Header';
-import Main from './components/blocks/Main';
-import Footer from './components/blocks/Footer';
+import Header from '../layout/Header/Header';
+import Footer from '../layout/Footer/Footer';
+import Home from '../features/home/Home';
 
 function App() {
   return (
     <>
       <a className="skip-link" href="#main-content">Skip to main content</a>
       <Header />
-      <Main />
+      <main id="main-content">
+        <Home />
+      </main>
       <Footer />
     </>
   );

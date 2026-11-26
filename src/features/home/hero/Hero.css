@@ -1,0 +1,92 @@
+/* ==========================================================================
+   Hero
+   Desktop (Figma 1440x349): green full-bleed band, 821px content block
+   centred, text column 430 beside a 341x315 image, 50px apart.
+   Mobile (Figma 428x347): heading spans the full width, then the copy sits
+   beside a smaller image, with the CTA underneath.
+   ========================================================================== */
+
+.hero {
+  background-color: var(--color-green);
+  padding-block: var(--space-sm);
+}
+
+.hero__inner {
+  display: grid;
+  grid-template-areas:
+    "heading heading"
+    "text    image"
+    "cta     cta";
+  grid-template-columns: 1fr auto;
+  align-items: start;
+  gap: var(--space-sm) 6px;             /* mobile Frame 1 gap is 6px */
+  width: min(100% - (var(--page-gutter) * 2), 821px);
+  margin-inline: auto;
+}
+
+.hero__heading { grid-area: heading; }
+.hero__text    { grid-area: text; }
+.hero__image   { grid-area: image; }
+.hero__cta     { grid-area: cta; justify-self: start; }
+
+.hero__title {
+  font-family: var(--font-display);
+  font-size: var(--fs-display);         /* 64px */
+  line-height: var(--lh-display);
+  font-weight: var(--fw-medium);
+  color: var(--color-yellow);
+  margin: 0;
+}
+
+.hero__subtitle {
+  font-family: var(--font-display);
+  font-size: var(--fs-subtitle);        /* 40px */
+  line-height: var(--lh-subtitle);
+  font-weight: var(--fw-regular);
+  color: var(--color-cream);
+  /* The Figma's mobile title block uses a -21px gap: Markazi's line boxes
+     are tall and the designer pulled the two lines together. */
+  margin-top: -21px;
+}
+
+.hero__text {
+  font-size: var(--fs-lead);            /* 18px */
+  line-height: var(--lh-lead);
+  font-weight: var(--fw-bold);          /* 700, per Figma */
+  color: var(--color-cream);
+  margin: 0;
+  max-width: 356px;                     /* Figma text box inside a 430 column */
+}
+
+.hero__image {
+  width: 147px;                         /* Figma mobile */
+  height: 152px;
+  object-fit: cover;
+  border-radius: var(--radius-16);
+}
+
+@media (min-width: 768px) {
+  .hero {
+    padding-block: 17px;                /* Figma: image height drives 349 */
+  }
+
+  .hero__inner {
+    grid-template-areas:
+      "heading image"
+      "text    image"
+      "cta     image";
+    grid-template-columns: 430px 341px;
+    justify-content: center;
+    gap: var(--space-2xs) var(--space-2xl);   /* 10 -> 8 vertical, 50 -> 48 */
+  }
+
+  .hero__subtitle {
+    margin-top: 0;                      /* desktop stacks them normally */
+  }
+
+  .hero__image {
+    width: 341px;
+    height: 315px;
+    align-self: center;
+  }
+}

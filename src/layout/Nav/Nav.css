@@ -6,6 +6,10 @@
 
 .nav {
   background-color: var(--color-white);
+  /* Figma places the nav bar at y=21 and the hero at y=123, so the bar
+     carries 20px above it and 24px below (26px as drawn). */
+  padding-top: var(--space-md);
+  padding-bottom: var(--space-base);
 }
 
 .nav__inner {

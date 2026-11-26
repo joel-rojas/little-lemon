@@ -1,7 +1,7 @@
 import React from "react";
-import Link from "../shared/link";
-import navLinks from "./navLinks";
-import footerLogo from "../../assets/logo-footer.png";
+import Link from "../../shared/ui/link/link";
+import navLinks from "../navLinks";
+import footerLogo from "../../shared/assets/logo-footer.png";
 import "./Footer.css";
 
 const contact = [
@@ -56,8 +56,6 @@ export default function Footer() {
             <ul className="footer__list">
               {social.map(({ label, href }) => (
                 <li key={label}>
-                  {/* Link detects the external origin itself and adds
-                      target/rel plus a screen-reader hint. */}
                   <Link href={href} variant="footer">{label}</Link>
                 </li>
               ))}
