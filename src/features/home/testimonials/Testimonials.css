@@ -1,31 +1,20 @@
 /* ==========================================================================
    Testimonials
-   Desktop (Figma): centred heading over four 200x175 cards, 20px apart,
-   on the page background. (The frame contains a full-bleed #D9D9D9
-   rectangle behind them, but it is set visible:false - it is a hidden
-   layer, not part of the design.)
-   Mobile: the Figma has no testimonials frame. Four 200px cards will not
-   fit across 428px, so below 768px the list becomes a horizontal
-   scroll-snap carousel rather than a four-column grid.
    ========================================================================== */
 
 .testimonials {
-  /* Figma: 181px below the specials grid, 268px above the about copy.
-     The lower value is 144 rather than 180 because our cards grow to fit
-     the full quote (220px) where the drawn box is 175px and lets the text
-     overflow; trimming the padding keeps `about` at its drawn y=1921. */
   padding-block: 124px 144px;
 }
 
 .testimonials__inner {
   display: flex;
   flex-direction: column;
-  gap: var(--space-md);                /* 20px, per Figma */
+  gap: var(--space-md); 
 }
 
 .testimonials__title {
   font-family: var(--font-display);
-  font-size: var(--fs-section);        /* 36px */
+  font-size: var(--fs-section);
   line-height: var(--lh-section);
   font-weight: var(--fw-medium);
   color: var(--color-charcoal);
@@ -37,7 +26,7 @@
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: 200px;
-  gap: var(--space-md);                /* 20px */
+  gap: var(--space-md);
   margin: 0;
   padding: 0 0 var(--space-2xs);
   list-style: none;
@@ -55,9 +44,6 @@
 .testimonial {
   display: flex;
   flex-direction: column;
-  /* 175px is the drawn box, but the Figma's quote text overflows it and
-     is rendered in full. Growing the card shows the same content without
-     clipping anyone's review. */
   min-height: 175px;
   margin: 0;
   padding: var(--space-base) var(--space-md);
@@ -66,7 +52,7 @@
 
 .testimonial__rating,
 .testimonial__name {
-  font-size: var(--fs-small);          /* 14px */
+  font-size: var(--fs-small);
   line-height: var(--lh-small);
   font-weight: var(--fw-bold);
   color: var(--color-black);

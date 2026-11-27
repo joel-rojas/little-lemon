@@ -1,13 +1,9 @@
 /* ==========================================================================
    Primary navigation
-   Mobile-first. Figma: mobile bar 428x80 (node 2619:127), desktop bar
-   1440x76 (node 2568:500).
    ========================================================================== */
 
 .nav {
   background-color: var(--color-white);
-  /* Figma places the nav bar at y=21 and the hero at y=123, so the bar
-     carries 20px above it and 24px below (26px as drawn). */
   padding-top: var(--space-md);
   padding-bottom: var(--space-base);
 }
@@ -16,7 +12,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: var(--nav-height-mobile);     /* 80px */
+  min-height: var(--nav-height-mobile);
   gap: var(--space-md);
 }
 
@@ -28,7 +24,7 @@
 }
 
 .nav__logo img {
-  width: 148px;                              /* Figma mobile logo box */
+  width: 148px;
   height: auto;
 }
 
@@ -46,8 +42,6 @@
   cursor: pointer;
 }
 
-/* The Figma colours these two differently: the menu glyph is black, the
-   basket is the brand green. */
 .nav__toggle {
   color: var(--color-black);
 }
@@ -97,14 +91,14 @@
 }
 
 /* ==========================================================================
-   Desktop — from 768px the full link row replaces the menu/basket controls
+   Desktop
    ========================================================================== */
 
 @media (min-width: 768px) {
   .nav__inner {
-    min-height: var(--nav-height);           /* 76px */
+    min-height: var(--nav-height);
     justify-content: space-between;
-    gap: var(--space-4xl);                   /* 60px, per Figma */
+    gap: var(--space-4xl);
   }
 
   .nav__toggle,
@@ -113,19 +107,15 @@
   }
 
   .nav__logo img {
-    width: 202px;                            /* Figma desktop logo box */
+    width: 202px;
   }
 
-  /*  Reset the mobile panel back to an inline row. Every positioning
-      property set by --open has to be undone, since that class stays on
-      the element if the menu was opened at a narrow width and the viewport
-      was then widened. */
   .nav__links,
   .nav__links--open {
     display: flex;
     flex-direction: row;
     position: static;
-    gap: var(--space-xl);                    /* 40px, per Figma */
+    gap: var(--space-xl);
     padding: 0;
     background: none;
     border-top: 0;

@@ -1,14 +1,8 @@
 /* ==========================================================================
    About
-   Desktop (Figma): 373px copy column beside a 447x445 photo group, 49px
-   apart. The two photos overlap: the dining room sits lower-left, the chef
-   higher-right.
-   Mobile: no Figma frame. The copy stacks above the photos, which keep
-   their offset relationship at a reduced size.
    ========================================================================== */
 
 .about {
-  /* Figma: 87px below the testimonials band, 9px above the footer. */
   padding-block: 88px 8px;
 }
 
@@ -21,7 +15,7 @@
 .about__copy {
   display: flex;
   flex-direction: column;
-  gap: var(--space-lg);                /* Figma 30 -> 32 */
+  gap: var(--space-lg);
 }
 
 .about__heading {
@@ -31,7 +25,7 @@
 
 .about__title {
   font-family: var(--font-display);
-  font-size: var(--fs-display);        /* 64px */
+  font-size: var(--fs-display);
   line-height: var(--lh-display);
   font-weight: var(--fw-medium);
   color: var(--color-yellow);
@@ -40,20 +34,20 @@
 
 .about__city {
   font-family: var(--font-display);
-  font-size: var(--fs-subtitle);       /* 40px */
+  font-size: var(--fs-subtitle);
   line-height: var(--lh-subtitle);
   font-weight: var(--fw-regular);
   color: var(--color-charcoal);
-  margin: var(--space-3xs) 0 0;        /* Figma gap 5 -> 4 */
+  margin: var(--space-3xs) 0 0;
 }
 
 .about__text {
   margin: 0;
-  font-size: var(--fs-lead);           /* 18px */
+  font-size: var(--fs-lead);
   line-height: var(--lh-lead);
-  font-weight: var(--fw-bold);         /* 700, per Figma */
+  font-weight: var(--fw-bold);
   color: var(--color-black);
-  text-align: justify;                 /* the only justified text in the design */
+  text-align: justify;
 }
 
 /* ---- Photos ------------------------------------------------------------- */
@@ -83,7 +77,7 @@
   .about__inner {
     flex-direction: row;
     align-items: flex-start;
-    gap: var(--space-2xl);             /* Figma 49 -> 48 */
+    gap: var(--space-2xl);
   }
 
   .about__copy {
@@ -92,14 +86,9 @@
   }
 
   .about__inner {
-    /* The section is 482px tall as drawn. Our copy wraps a little shorter
-       than Figma's, so the height is pinned to keep the footer where the
-       design puts it. */
     min-height: 482px;
   }
 
-  /*  The photo group is 447x445 with the two images overlapping by ~97px,
-      so they are positioned rather than laid out in flow. */
   .about__photos {
     position: relative;
     flex: none;

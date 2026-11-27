@@ -3,7 +3,6 @@ import rebeccaMiller from "./avatars/rebecca-miller.jpg";
 import danHam from "./avatars/dan-ham.jpg";
 import billyMatthews from "./avatars/billy-matthews.jpg";
 
-/** Reproduced verbatim from the Figma desktop frame. */
 const testimonials = [
   {
     id: "john-smith",

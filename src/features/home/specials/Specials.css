@@ -1,20 +1,15 @@
 /* ==========================================================================
    This week specials
-   Desktop (Figma): 860 container, 56px between the headline row and the
-   grid, three 265px cards. Mobile has no card grid in the Figma - the
-   mobile frame uses a list of rows - so below 768px the cards stack.
    ========================================================================== */
 
 .specials {
-  /* Figma: hero ends at 472 and this section starts at 616 (144px), then
-     the testimonials band begins at 1244, 56px after it ends. */
   padding-block: 144px 56px;
 }
 
 .specials__inner {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3xl);               /* 56px, per Figma */
+  gap: var(--space-3xl);
 }
 
 .specials__head {
@@ -26,8 +21,6 @@
 
 .specials__title {
   font-family: var(--font-display);
-  /* 64px as drawn, but that wraps to two lines on a phone and the Figma
-     has no mobile frame for this heading - so it steps down below 768px. */
   font-size: var(--fs-subtitle);
   line-height: var(--lh-subtitle);
   font-weight: var(--fw-medium);
@@ -38,8 +31,7 @@
 .specials__grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: var(--space-lg);                /* 32px: 3x265 + 2x32 = 859 ≈ 858 */
-  margin: 0;
+  gap: var(--space-lg);
   padding: 0;
   list-style: none;
 }
@@ -64,7 +56,7 @@
   display: flex;
   flex-direction: column;
   flex: 1;
-  padding: var(--space-md) var(--space-base);   /* Figma 20 / 25 -> 24 */
+  padding: var(--space-md) var(--space-base);
 }
 
 .special__head {
@@ -76,9 +68,8 @@
 
 .special__name {
   font-family: var(--font-display);
-  font-size: var(--fs-card-title);     /* 24px */
-  line-height: var(--lh-card-title);   /* 21.6px - smaller than the size,
-                                          reproduced from the design */
+  font-size: var(--fs-card-title); 
+  line-height: var(--lh-card-title);
   font-weight: var(--fw-medium);
   color: var(--color-black);
   margin: 0;
@@ -104,8 +95,6 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-2xs);
-  /* Pinned to the bottom so the three cards line up even when the
-     descriptions differ in length. */
   margin-top: auto;
   padding-top: var(--space-sm);
   font-size: var(--fs-body);
@@ -129,7 +118,7 @@
   }
 
   .specials__title {
-    font-size: var(--fs-display);      /* 64px */
+    font-size: var(--fs-display);
     line-height: var(--lh-display);
   }
 
@@ -138,8 +127,6 @@
   }
 
   .special {
-    /* Cards are 439px tall as drawn; descriptions vary, so the height is
-       pinned rather than left to the longest card. */
     min-height: 439px;
   }
 }

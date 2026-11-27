@@ -2,13 +2,6 @@ import greekSalad from "./images/greek-salad.jpg";
 import bruschetta from "./images/bruschetta.jpg";
 import lemonDessert from "./images/lemon-dessert.jpg";
 
-/**
- * Copy is reproduced from the Figma desktop frame verbatim, including the
- * "Bruchetta" spelling in the card title (the body text below it spells it
- * "Bruschetta") and the inconsistent "$ 5.99" / "$ 5.00" price spacing.
- * The mobile frame disagrees on prices and lists a third dish; desktop is
- * the agreed source of truth.
- */
 const specials = [
   {
     id: "greek-salad",

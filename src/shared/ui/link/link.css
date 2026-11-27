@@ -1,6 +1,5 @@
 /* ==========================================================================
    Shared link
-   Figma: nav links Karla 700/18 #000000; footer links Karla 500/18 #000000.
    ========================================================================== */
 
 .link {
@@ -18,15 +17,15 @@
 /* ---- Variants ----------------------------------------------------------- */
 
 .link--nav {
-  font-size: var(--fs-lead);          /* 18px */
+  font-size: var(--fs-lead);
   line-height: var(--lh-lead);
-  font-weight: var(--fw-bold);        /* 700 */
+  font-weight: var(--fw-bold);
 }
 
 .link--footer {
-  font-size: var(--fs-lead);          /* 18px */
+  font-size: var(--fs-lead);
   line-height: var(--lh-lead);
-  font-weight: var(--fw-medium);      /* 500 */
+  font-weight: var(--fw-medium);
 }
 
 .link--footer:hover,

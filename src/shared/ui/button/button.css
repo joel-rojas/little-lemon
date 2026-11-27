@@ -42,10 +42,6 @@
   color: var(--color-green);
   font-weight: var(--fw-extrabold);    /* 800 */
   border-radius: var(--radius-16);
-  /* The Figma pill is 39px tall with 10px padding all round. 10 is off the
-     4px grid, but here it is a component dimension rather than page rhythm:
-     snapping it to 12 made every pill 4px too wide, which compounds across
-     the scrolling row. Pinned exactly, like the height. */
   min-height: 39px;
   padding: 0 10px;
   white-space: nowrap;
@@ -58,23 +54,21 @@
   color: var(--color-white);
 }
 
-/* ---- Sizes --------------------------------------------------------------
-   Padding comes off the 4px spacing grid; min-width reproduces the drawn
-   width exactly, since widths are composition rather than rhythm. */
+/* ---- Sizes -------------------------------------------------------------- */
 
 .btn--sm {
-  padding: var(--space-2xs) var(--space-sm);    /* 8 / 16, per Figma */
+  padding: var(--space-2xs) var(--space-sm);
   border-radius: var(--radius-16);
 }
 
 .btn--md {
-  padding: var(--space-xs) var(--space-base);   /* 12 / 24 */
+  padding: var(--space-xs) var(--space-base);
   border-radius: var(--radius-12);
   min-width: 170px;
 }
 
 .btn--lg {
-  padding: var(--space-md) var(--space-2xl);    /* 20 / 48 */
+  padding: var(--space-md) var(--space-2xl);
   border-radius: var(--radius-12);
   min-width: 200px;
 }
