@@ -1,3 +1,4 @@
+import { Link as RouterLink } from "react-router-dom";
 import "./button.css";
 
 /**
@@ -13,9 +14,10 @@ import "./button.css";
  *   "md" - desktop hero "Reserve a Table", 170x42, radius 12
  *   "lg" - desktop highlights "Online Menu", 200x60, radius 12
  *
- * Renders a <button> by default. Pass `href` and it renders an <a> instead,
+ * Renders a <button> by default. Pass `href` and it renders a link instead,
  * which is what the navigational calls-to-action ("Reserve a Table") need:
- * they move the user to another page rather than performing an action.
+ * they move the user to another page rather than performing an action. An
+ * in-app path uses react-router's <Link>; anything with a scheme stays an <a>.
  */
 export default function Button({
   children,
@@ -36,6 +38,14 @@ export default function Button({
     .join(" ");
 
   if (href) {
+    const isRouted = href.startsWith("/") && !href.startsWith("//");
+    if (isRouted) {
+      return (
+        <RouterLink to={href} className={classes} {...rest}>
+          {children}
+        </RouterLink>
+      );
+    }
     return (
       <a href={href} className={classes} {...rest}>
         {children}

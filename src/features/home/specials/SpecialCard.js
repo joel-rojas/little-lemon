@@ -1,4 +1,6 @@
+import { Link } from "react-router-dom";
 import DeliveryIcon from "../../../shared/icons/DeliveryIcon";
+import ROUTES from "../../../app/routes";
 
 export default function SpecialCard({ name, price, description, image, imageAlt }) {
   return (
@@ -10,11 +12,14 @@ export default function SpecialCard({ name, price, description, image, imageAlt 
           <p className="special__price">{price}</p>
         </div>
         <p className="special__text">{description}</p>
-        <a className="special__order" href="/order-online">
+        {/* Deliberately the router's Link rather than our shared one: this
+            card draws its own type and colour, and the shared .link base
+            would collide with .special__order at equal specificity. */}
+        <Link to={ROUTES.orderOnline} className="special__order">
           Order a delivery
           <DeliveryIcon />
           <span className="visually-hidden"> — {name}</span>
-        </a>
+        </Link>
       </div>
     </article>
   );

@@ -1,0 +1,40 @@
+/* ==========================================================================
+   Simple page shell
+
+   The Figma only draws the homepage, so the remaining routes need a layout of
+   their own. This is deliberately plain: brand type and spacing tokens, the
+   same container width as the homepage, nothing invented beyond what a page
+   needs to hold a heading and a paragraph.
+   ========================================================================== */
+
+.page {
+  padding-block: var(--space-4xl) 100px;
+}
+
+.page__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-base);
+}
+
+.page__title {
+  margin: 0;
+  color: var(--color-green);
+  font-size: var(--fs-subtitle);
+  line-height: var(--lh-subtitle);
+}
+
+.page__lead {
+  max-width: 55ch;
+  font-size: var(--fs-lead);
+  line-height: 1.6;
+  color: var(--color-charcoal);
+}
+
+@media (min-width: 768px) {
+  .page__title {
+    font-size: var(--fs-section);
+    line-height: var(--lh-section);
+  }
+}

@@ -1,1 +1,11 @@
+/* ==========================================================================
+   App shell
+   ========================================================================== */
 
+/* <main> is given tabIndex -1 so a route change can move focus into the new
+   page. It is not keyboard-reachable, so it needs no focus ring of its own —
+   and a 3px outline around the whole page on every navigation would be noise.
+   The elements inside it keep theirs. */
+#main-content:focus {
+  outline: none;
+}

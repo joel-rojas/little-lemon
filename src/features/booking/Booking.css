@@ -1,0 +1,73 @@
+/* ==========================================================================
+   Booking
+   ========================================================================== */
+
+.booking {
+  padding-block: var(--space-4xl) 100px;
+}
+
+.booking__inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-base);
+}
+
+.booking__title {
+  margin: 0;
+  color: var(--color-green);
+  font-size: var(--fs-subtitle);
+  line-height: var(--lh-subtitle);
+}
+
+.booking__lead {
+  max-width: 55ch;
+  font-size: var(--fs-lead);
+  line-height: 1.6;
+}
+
+/* Holds the form that Phase 5 adds. Marked out rather than left blank so the
+   page reads as in progress instead of broken. */
+.booking__placeholder {
+  padding: var(--space-lg);
+  border: 2px dashed var(--color-cream);
+  border-radius: var(--radius-12);
+  background-color: var(--color-white);
+  color: var(--color-charcoal);
+}
+
+/* ---- Confirmation ------------------------------------------------------- */
+
+.booking__confirmation {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-base);
+  padding: var(--space-lg);
+  border-radius: var(--radius-16);
+  background-color: var(--color-cream);
+}
+
+.booking__summary {
+  margin: 0;
+  display: grid;
+  gap: var(--space-2xs) var(--space-sm);
+}
+
+.booking__summary dt {
+  font-weight: var(--fw-bold);
+}
+
+.booking__summary dd {
+  margin: 0;
+}
+
+@media (min-width: 768px) {
+  .booking__title {
+    font-size: var(--fs-section);
+    line-height: var(--lh-section);
+  }
+
+  .booking__summary {
+    grid-template-columns: max-content 1fr;
+  }
+}
