@@ -62,16 +62,6 @@
 
 /* ---- Links -------------------------------------------------------------- */
 
-/*  Link typography now lives in shared/link.css (variant "nav"). */
-
-/*  Active page. The Figma draws no treatment for this, so it is invented —
-    but with routing in place "current page" now varies, and a navigation that
-    never says where you are is worse than one that departs from the comp.
-
-    An underline rather than a border or a background: text-decoration takes no
-    space in the box, so nothing in the bar shifts when the page changes. The
-    marker is not colour alone (WCAG 1.4.1), and aria-current carries the same
-    fact to screen readers. */
 .nav__links [aria-current="page"] {
   text-decoration: underline;
   text-decoration-color: var(--color-yellow);
@@ -79,9 +69,6 @@
   text-underline-offset: 6px;
 }
 
-/*  Mobile: the list is a panel that drops out of the bar. It is collapsed
-    with `display: none` rather than opacity so that its links stay out of
-    the tab order while hidden. */
 .nav__links {
   display: none;
 }
