@@ -1,6 +1,6 @@
 import React from "react";
 import Link from "../../shared/ui/link/link";
-import navLinks from "../navLinks";
+import { NAV_LINKS } from "../../app/routes";
 import footerLogo from "../../shared/assets/logo-footer.png";
 import "./Footer.css";
 
@@ -32,7 +32,7 @@ export default function Footer() {
           <nav className="footer__column" aria-label="Doormat">
             <h2 className="footer__heading visually-hidden">Navigation</h2>
             <ul className="footer__list">
-              {navLinks.map(({ label, href }) => (
+              {NAV_LINKS.map(({ label, href }) => (
                 <li key={href}>
                   <Link href={href} variant="footer">{label}</Link>
                 </li>

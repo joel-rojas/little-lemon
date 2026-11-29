@@ -2,7 +2,9 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import App from "./App";
+import { NAV_LINKS } from "./routes";
 
+// Written out, not derived: this has to fail if NAV_LINKS changes.
 const DESTINATIONS = [
   "Home",
   "About",
@@ -125,10 +127,11 @@ describe("Routing", () => {
     expect(screen.queryByRole("definition")).not.toBeInTheDocument();
   });
 
+  // Derived from NAV_LINKS: a nav entry with no route fails here, not later.
   test("every navigation destination resolves to a page, not the 404", () => {
-    const paths = ["/about", "/menu", "/order-online", "/login"];
-    paths.forEach((path) => {
-      const { unmount } = renderAt(path);
+    expect(NAV_LINKS.length).toBe(DESTINATIONS.length);
+    NAV_LINKS.forEach(({ href }) => {
+      const { unmount } = renderAt(href);
       const heading = screen.getByRole("heading", { level: 1 });
       expect(heading).not.toHaveTextContent(/could not find/i);
       unmount();

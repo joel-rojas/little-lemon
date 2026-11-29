@@ -4,8 +4,7 @@ import Logo from "../../shared/icons/Logo";
 import MenuIcon from "../../shared/icons/MenuIcon";
 import BasketIcon from "../../shared/icons/BasketIcon";
 import Link from "../../shared/ui/link/link";
-import navLinks from "../navLinks";
-import ROUTES from "../../app/routes";
+import ROUTES, { NAV_LINKS } from "../../app/routes";
 import "./Nav.css";
 
 // "/" must match exactly, or it would be current on every page. Every other
@@ -67,7 +66,7 @@ export default function Nav() {
           id="primary-menu"
           className={`nav__links${menuOpen ? " nav__links--open" : ""}`}
         >
-          {navLinks.map(({ label, href }) => (
+          {NAV_LINKS.map(({ label, href }) => (
             <li key={href}>
               <Link
                 href={href}
