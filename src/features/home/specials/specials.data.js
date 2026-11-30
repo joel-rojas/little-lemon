@@ -1,5 +1,5 @@
 import greekSalad from "./images/greek-salad.jpg";
-import bruschetta from "./images/bruschetta.jpg";
+import bruschetta from "./images/bruschetta.png";
 import lemonDessert from "./images/lemon-dessert.jpg";
 
 const specials = [

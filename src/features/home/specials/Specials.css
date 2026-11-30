@@ -44,6 +44,8 @@
   height: 100%;
   background-color: var(--color-cream);
   overflow: hidden;
+  border-top-left-radius: var(--radius-16);
+  border-top-right-radius: var(--radius-16);
 }
 
 .special__image {
