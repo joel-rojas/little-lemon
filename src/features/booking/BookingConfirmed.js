@@ -30,7 +30,7 @@ export default function BookingConfirmed() {
               <dt>Guests</dt>
               <dd>{booking.guests}</dd>
               <dt>Occasion</dt>
-              <dd>{booking.occasion}</dd>
+              <dd>{booking.occasion || "No occasion given"}</dd>
             </dl>
           )}
 

@@ -1,0 +1,106 @@
+/* ==========================================================================
+   Dropdown — Figma "Dropdown UI" component set
+   ========================================================================== */
+
+.dropdown {
+  position: relative;
+  display: grid;
+  gap: var(--space-xs);
+}
+
+.dropdown__label {
+  color: var(--color-black);
+  font-size: var(--fs-delivery);
+  line-height: 1.21;
+  font-weight: var(--fw-bold);
+}
+
+.dropdown__trigger {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 80px;
+  padding: var(--space-2xs) 85px;
+  border: 0;
+  border-radius: var(--radius-8);
+  background-color: var(--color-cream);
+  box-shadow: 0 4px 4px rgb(0 0 0 / 25%);
+  color: var(--color-green);
+  font-family: var(--font-body);
+  font-size: var(--fs-delivery);
+  line-height: 1.21;
+  font-weight: var(--fw-bold);
+  text-align: center;
+  cursor: pointer;
+}
+
+.dropdown__trigger--selected {
+  background-color: var(--color-green);
+  color: var(--color-white);
+}
+
+.dropdown__trigger:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.dropdown__icon {
+  position: absolute;
+  left: 21px;
+  display: flex;
+}
+
+.dropdown__chevron {
+  position: absolute;
+  right: 23px;
+  transition: transform 150ms ease-out;
+}
+
+.dropdown__chevron--open {
+  transform: rotate(180deg);
+}
+
+.dropdown__list {
+  position: absolute;
+  top: calc(100% + var(--space-2xs));
+  left: 0;
+  right: 0;
+  z-index: 20;
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.dropdown__option {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 80px;
+  padding: var(--space-2xs) var(--space-md);
+  border: 1px dashed var(--color-green);
+  background-color: var(--color-cream);
+  color: var(--color-green);
+  font-size: var(--fs-delivery);
+  line-height: 1.21;
+  font-weight: var(--fw-bold);
+  text-align: center;
+  cursor: pointer;
+}
+
+.dropdown__option + .dropdown__option {
+  margin-top: -1px;
+}
+
+.dropdown__option:hover,
+.dropdown__option[aria-selected="true"] {
+  background-color: var(--color-green);
+  color: var(--color-white);
+}
+
+.dropdown__option:focus {
+  outline: 3px solid var(--color-yellow);
+  outline-offset: -3px;
+  background-color: var(--color-green);
+  color: var(--color-white);
+}

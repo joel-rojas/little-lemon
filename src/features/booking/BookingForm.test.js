@@ -22,7 +22,7 @@ describe("BookingForm", () => {
     expect(screen.getByLabelText(/choose date/i)).toHaveAttribute("type", "date");
     expect(screen.getByLabelText(/choose time/i).tagName).toBe("SELECT");
     expect(screen.getByLabelText(/number of guests/i)).toHaveAttribute("type", "number");
-    expect(screen.getByLabelText(/occasion/i).tagName).toBe("SELECT");
+    expect(screen.getByRole("combobox", { name: /occasion/i })).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: /make your reservation/i })
     ).toHaveAttribute("type", "submit");
@@ -41,10 +41,11 @@ describe("BookingForm", () => {
     ]);
   });
 
-  test("the occasion field offers the two occasions", () => {
+  test("the occasion dropdown offers the two occasions", () => {
     renderBookingPage();
-    const options = within(screen.getByLabelText(/occasion/i)).getAllByRole("option");
-    expect(options.map((o) => o.value)).toEqual(["Birthday", "Anniversary"]);
+    userEvent.click(screen.getByRole("combobox", { name: /occasion/i }));
+    const options = within(screen.getByRole("listbox")).getAllByRole("option");
+    expect(options.map((o) => o.textContent)).toEqual(["Birthday", "Anniversary"]);
   });
 
   test("the guest count is bounded", () => {
@@ -66,14 +67,15 @@ describe("BookingForm", () => {
     fireEvent.change(screen.getByLabelText(/number of guests/i), {
       target: { value: "4" },
     });
-    fireEvent.change(screen.getByLabelText(/occasion/i), {
-      target: { value: "Anniversary" },
-    });
+    userEvent.click(screen.getByRole("combobox", { name: /occasion/i }));
+    userEvent.click(screen.getByRole("option", { name: "Anniversary" }));
 
     expect(screen.getByLabelText(/choose date/i)).toHaveValue("2026-12-24");
     expect(screen.getByLabelText(/choose time/i)).toHaveValue("20:00");
     expect(screen.getByLabelText(/number of guests/i)).toHaveValue(4);
-    expect(screen.getByLabelText(/occasion/i)).toHaveValue("Anniversary");
+    expect(screen.getByRole("combobox", { name: /occasion/i })).toHaveTextContent(
+      "Anniversary"
+    );
   });
 
   test("submitting carries the reservation to the confirmation page", () => {
@@ -87,9 +89,8 @@ describe("BookingForm", () => {
     fireEvent.change(screen.getByLabelText(/number of guests/i), {
       target: { value: "4" },
     });
-    fireEvent.change(screen.getByLabelText(/occasion/i), {
-      target: { value: "Anniversary" },
-    });
+    userEvent.click(screen.getByRole("combobox", { name: /occasion/i }));
+    userEvent.click(screen.getByRole("option", { name: "Anniversary" }));
 
     userEvent.click(screen.getByRole("button", { name: /make your reservation/i }));
 

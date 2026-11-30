@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Button from "../../shared/ui/button/button";
+import Dropdown from "../../shared/ui/dropdown/dropdown";
+import GlassesIcon from "../../shared/icons/GlassesIcon";
 import ROUTES from "../../app/routes";
 import "./BookingForm.css";
 
@@ -14,7 +16,7 @@ export default function BookingForm() {
   const [date, setDate] = useState("");
   const [time, setTime] = useState(TIMES[0]);
   const [guests, setGuests] = useState(1);
-  const [occasion, setOccasion] = useState(OCCASIONS[0]);
+  const [occasion, setOccasion] = useState("");
 
   function handleSubmit(event) {
     event.preventDefault();
@@ -67,19 +69,16 @@ export default function BookingForm() {
         />
       </div>
 
-      <div className="booking-form__field">
-        <label htmlFor="occasion">Occasion</label>
-        <select
-          id="occasion"
-          name="occasion"
-          value={occasion}
-          onChange={(event) => setOccasion(event.target.value)}
-        >
-          {OCCASIONS.map((option) => (
-            <option key={option} value={option}>{option}</option>
-          ))}
-        </select>
-      </div>
+      <Dropdown
+        id="occasion"
+        name="occasion"
+        label="Occasion"
+        placeholder="Select occasion"
+        options={OCCASIONS}
+        value={occasion}
+        onChange={setOccasion}
+        icon={<GlassesIcon />}
+      />
 
       <Button type="submit" size="md">Make Your reservation</Button>
     </form>

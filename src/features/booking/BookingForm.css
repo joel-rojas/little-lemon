@@ -5,7 +5,8 @@
 .booking-form {
   display: grid;
   gap: var(--space-md);
-  max-width: 320px;
+  width: min(100%, 400px);
+  margin-inline: auto;
   margin-block: var(--space-2xs);
 }
 
@@ -37,4 +38,12 @@
 .booking-form select:focus-visible {
   outline: 3px solid var(--color-green);
   outline-offset: 2px;
+}
+
+/* The dropdown ships with its own label type from Figma; inside this form it
+   matches the other three labels. */
+.booking-form .dropdown__label {
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--color-charcoal);
 }
