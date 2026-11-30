@@ -129,6 +129,43 @@ describe("Dropdown", () => {
     expect(hidden).toHaveValue("Birthday");
   });
 
+  test("the icon sits before the value by default", () => {
+    const { container } = render(
+      <Harness icon={<svg data-testid="icon" />} />
+    );
+    const icon = container.querySelector(".dropdown__icon");
+    expect(icon).toHaveClass("dropdown__icon--start");
+    expect(
+      icon.compareDocumentPosition(container.querySelector(".dropdown__value"))
+        & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+  });
+
+  test("iconPosition right puts the icon after the value, beside the chevron", () => {
+    const { container } = render(
+      <Harness icon={<svg data-testid="icon" />} iconPosition="right" />
+    );
+    const icon = container.querySelector(".dropdown__icon");
+    expect(icon).not.toHaveClass("dropdown__icon--start");
+    expect(container.querySelector(".dropdown__end")).toContainElement(icon);
+    expect(
+      container.querySelector(".dropdown__value").compareDocumentPosition(icon)
+        & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+  });
+
+  test("the icon stays visible once a value is selected", () => {
+    const { container } = render(
+      <Harness initial="Birthday" icon={<svg data-testid="icon" />} />
+    );
+    expect(container.querySelector(".dropdown__icon")).toBeInTheDocument();
+  });
+
+  test("no icon renders no icon slot", () => {
+    const { container } = render(<Harness />);
+    expect(container.querySelector(".dropdown__icon")).not.toBeInTheDocument();
+  });
+
   test("a disabled dropdown cannot be opened", () => {
     render(<Harness disabled />);
     expect(trigger()).toBeDisabled();

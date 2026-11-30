@@ -3,11 +3,21 @@ import { useNavigate } from "react-router-dom";
 import Button from "../../shared/ui/button/button";
 import Dropdown from "../../shared/ui/dropdown/dropdown";
 import GlassesIcon from "../../shared/icons/GlassesIcon";
+import ClockIcon from "../../shared/icons/ClockIcon";
 import ROUTES from "../../app/routes";
 import "./BookingForm.css";
 
 const TIMES = ["17:00", "18:00", "19:00", "20:00", "21:00", "22:00"];
-const OCCASIONS = ["Birthday", "Anniversary"];
+const OCCASIONS = [
+  "Birthday",
+  "Anniversary",
+  "Engagement",
+  "Graduation",
+  "Date night",
+  "Business meal",
+  "Family gathering",
+  "Other",
+];
 
 export default function BookingForm() {
   const navigate = useNavigate();
@@ -39,20 +49,16 @@ export default function BookingForm() {
         />
       </div>
 
-      <div className="booking-form__field">
-        <label htmlFor="res-time">Choose time</label>
-        <select
-          id="res-time"
-          name="res-time"
-          value={time}
-          onChange={(event) => setTime(event.target.value)}
-          required
-        >
-          {availableTimes.map((available) => (
-            <option key={available} value={available}>{available}</option>
-          ))}
-        </select>
-      </div>
+      <Dropdown
+        id="res-time"
+        name="res-time"
+        label="Choose time"
+        placeholder="Select time"
+        options={availableTimes}
+        value={time}
+        onChange={setTime}
+        icon={<ClockIcon />}
+      />
 
       <div className="booking-form__field">
         <label htmlFor="guests">Number of guests</label>

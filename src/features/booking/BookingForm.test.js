@@ -16,11 +16,19 @@ function renderBookingPage() {
   );
 }
 
+const timeField = () => screen.getByRole("combobox", { name: /choose time/i });
+const occasionField = () => screen.getByRole("combobox", { name: /occasion/i });
+
+function pick(field, option) {
+  userEvent.click(field);
+  userEvent.click(screen.getByRole("option", { name: option }));
+}
+
 describe("BookingForm", () => {
   test("renders every reservation field", () => {
     renderBookingPage();
     expect(screen.getByLabelText(/choose date/i)).toHaveAttribute("type", "date");
-    expect(screen.getByLabelText(/choose time/i).tagName).toBe("SELECT");
+    expect(timeField()).toBeInTheDocument();
     expect(screen.getByLabelText(/number of guests/i)).toHaveAttribute("type", "number");
     expect(screen.getByRole("combobox", { name: /occasion/i })).toBeInTheDocument();
     expect(
@@ -30,8 +38,9 @@ describe("BookingForm", () => {
 
   test("the time field is populated from availableTimes", () => {
     renderBookingPage();
-    const options = within(screen.getByLabelText(/choose time/i)).getAllByRole("option");
-    expect(options.map((o) => o.value)).toEqual([
+    userEvent.click(timeField());
+    const options = within(screen.getByRole("listbox")).getAllByRole("option");
+    expect(options.map((o) => o.textContent)).toEqual([
       "17:00",
       "18:00",
       "19:00",
@@ -41,11 +50,20 @@ describe("BookingForm", () => {
     ]);
   });
 
-  test("the occasion dropdown offers the two occasions", () => {
+  test("the occasion dropdown offers every occasion", () => {
     renderBookingPage();
-    userEvent.click(screen.getByRole("combobox", { name: /occasion/i }));
+    userEvent.click(occasionField());
     const options = within(screen.getByRole("listbox")).getAllByRole("option");
-    expect(options.map((o) => o.textContent)).toEqual(["Birthday", "Anniversary"]);
+    expect(options.map((o) => o.textContent)).toEqual([
+      "Birthday",
+      "Anniversary",
+      "Engagement",
+      "Graduation",
+      "Date night",
+      "Business meal",
+      "Family gathering",
+      "Other",
+    ]);
   });
 
   test("the guest count is bounded", () => {
@@ -61,21 +79,16 @@ describe("BookingForm", () => {
     fireEvent.change(screen.getByLabelText(/choose date/i), {
       target: { value: "2026-12-24" },
     });
-    fireEvent.change(screen.getByLabelText(/choose time/i), {
-      target: { value: "20:00" },
-    });
+    pick(timeField(), "20:00");
     fireEvent.change(screen.getByLabelText(/number of guests/i), {
       target: { value: "4" },
     });
-    userEvent.click(screen.getByRole("combobox", { name: /occasion/i }));
-    userEvent.click(screen.getByRole("option", { name: "Anniversary" }));
+    pick(occasionField(), "Anniversary");
 
     expect(screen.getByLabelText(/choose date/i)).toHaveValue("2026-12-24");
-    expect(screen.getByLabelText(/choose time/i)).toHaveValue("20:00");
+    expect(timeField()).toHaveTextContent("20:00");
     expect(screen.getByLabelText(/number of guests/i)).toHaveValue(4);
-    expect(screen.getByRole("combobox", { name: /occasion/i })).toHaveTextContent(
-      "Anniversary"
-    );
+    expect(occasionField()).toHaveTextContent("Anniversary");
   });
 
   test("submitting carries the reservation to the confirmation page", () => {
@@ -83,14 +96,11 @@ describe("BookingForm", () => {
     fireEvent.change(screen.getByLabelText(/choose date/i), {
       target: { value: "2026-12-24" },
     });
-    fireEvent.change(screen.getByLabelText(/choose time/i), {
-      target: { value: "20:00" },
-    });
+    pick(timeField(), "20:00");
     fireEvent.change(screen.getByLabelText(/number of guests/i), {
       target: { value: "4" },
     });
-    userEvent.click(screen.getByRole("combobox", { name: /occasion/i }));
-    userEvent.click(screen.getByRole("option", { name: "Anniversary" }));
+    pick(occasionField(), "Anniversary");
 
     userEvent.click(screen.getByRole("button", { name: /make your reservation/i }));
 

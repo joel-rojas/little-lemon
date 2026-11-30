@@ -13,6 +13,7 @@ export default function Dropdown({
   value = "",
   onChange,
   icon = null,
+  iconPosition = "left",
   name,
   id,
   disabled = false,
@@ -128,11 +129,20 @@ export default function Dropdown({
         onClick={() => (open ? close() : openAt(Math.max(selectedIndex, 0)))}
         onKeyDown={onTriggerKeyDown}
       >
-        {icon && !selected && <span className="dropdown__icon">{icon}</span>}
+        {icon && iconPosition === "left" && (
+          <span className="dropdown__icon dropdown__icon--start">{icon}</span>
+        )}
+
         <span className="dropdown__value">{selected ? selected.label : placeholder}</span>
-        <ChevronIcon
-          className={`dropdown__chevron${open ? " dropdown__chevron--open" : ""}`}
-        />
+
+        <span className="dropdown__end">
+          {icon && iconPosition === "right" && (
+            <span className="dropdown__icon">{icon}</span>
+          )}
+          <ChevronIcon
+            className={`dropdown__chevron${open ? " dropdown__chevron--open" : ""}`}
+          />
+        </span>
       </button>
 
       {open && (

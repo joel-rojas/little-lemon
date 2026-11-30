@@ -22,8 +22,7 @@
   color: var(--color-charcoal);
 }
 
-.booking-form input,
-.booking-form select {
+.booking-form input {
   width: 100%;
   min-height: 44px;
   padding: var(--space-2xs) var(--space-xs);
@@ -34,16 +33,19 @@
   line-height: var(--lh-body);
 }
 
-.booking-form input:focus-visible,
-.booking-form select:focus-visible {
+.booking-form input:focus-visible {
   outline: 3px solid var(--color-green);
   outline-offset: 2px;
 }
 
-/* The dropdown ships with its own label type from Figma; inside this form it
-   matches the other three labels. */
 .booking-form .dropdown__label {
   font-size: var(--fs-body);
   line-height: var(--lh-body);
   color: var(--color-charcoal);
+}
+
+.booking-form .dropdown__trigger,
+.booking-form .dropdown__option {
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
 }
