@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Button from "../../shared/ui/button/button";
 import Dropdown from "../../shared/ui/dropdown/dropdown";
@@ -7,7 +7,6 @@ import ClockIcon from "../../shared/icons/ClockIcon";
 import ROUTES from "../../app/routes";
 import "./BookingForm.css";
 
-const TIMES = ["17:00", "18:00", "19:00", "20:00", "21:00", "22:00"];
 const OCCASIONS = [
   "Birthday",
   "Anniversary",
@@ -19,14 +18,25 @@ const OCCASIONS = [
   "Other",
 ];
 
-export default function BookingForm() {
+export default function BookingForm({ availableTimes = [], dispatch }) {
   const navigate = useNavigate();
 
-  const [availableTimes] = useState(TIMES);
   const [date, setDate] = useState("");
-  const [time, setTime] = useState(TIMES[0]);
+  const [time, setTime] = useState(availableTimes[0] ?? "");
   const [guests, setGuests] = useState(1);
   const [occasion, setOccasion] = useState("");
+
+  useEffect(() => {
+    if (!availableTimes.includes(time)) {
+      setTime(availableTimes[0] ?? "");
+    }
+  }, [availableTimes, time]);
+
+  function handleDateChange(event) {
+    const nextDate = event.target.value;
+    setDate(nextDate);
+    dispatch?.({ type: "dateChanged", date: nextDate });
+  }
 
   function handleSubmit(event) {
     event.preventDefault();
@@ -44,7 +54,7 @@ export default function BookingForm() {
           id="res-date"
           name="res-date"
           value={date}
-          onChange={(event) => setDate(event.target.value)}
+          onChange={handleDateChange}
           required
         />
       </div>
