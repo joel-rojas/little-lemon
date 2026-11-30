@@ -4,7 +4,7 @@ import './App.css';
 import Header from '../layout/Header/Header';
 import Footer from '../layout/Footer/Footer';
 import Home from '../features/home/Home';
-import Booking from '../features/booking/Booking';
+import BookingPage from '../features/booking/BookingPage';
 import BookingConfirmed from '../features/booking/BookingConfirmed';
 import ComingSoon from '../pages/ComingSoon';
 import NotFound from '../pages/NotFound';
@@ -51,7 +51,7 @@ function App() {
         <Routes>
           <Route path={ROUTES.home} element={<Home />} />
 
-          <Route path={ROUTES.reservations} element={<Booking />} />
+          <Route path={ROUTES.reservations} element={<BookingPage />} />
           <Route
             path={ROUTES.reservationsConfirmed}
             element={<BookingConfirmed />}

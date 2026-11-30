@@ -1,0 +1,40 @@
+/* ==========================================================================
+   Booking form
+   ========================================================================== */
+
+.booking-form {
+  display: grid;
+  gap: var(--space-md);
+  max-width: 320px;
+  margin-block: var(--space-2xs);
+}
+
+.booking-form__field {
+  display: grid;
+  gap: var(--space-2xs);
+}
+
+.booking-form label {
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  font-weight: var(--fw-bold);
+  color: var(--color-charcoal);
+}
+
+.booking-form input,
+.booking-form select {
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-2xs) var(--space-xs);
+  border: 1px solid var(--color-charcoal);
+  border-radius: var(--radius-12);
+  background-color: var(--color-white);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+}
+
+.booking-form input:focus-visible,
+.booking-form select:focus-visible {
+  outline: 3px solid var(--color-green);
+  outline-offset: 2px;
+}

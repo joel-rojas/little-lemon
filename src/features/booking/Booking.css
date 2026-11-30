@@ -25,14 +25,13 @@
   line-height: 1.6;
 }
 
-/* Holds the form that Phase 5 adds. Marked out rather than left blank so the
-   page reads as in progress instead of broken. */
-.booking__placeholder {
-  padding: var(--space-lg);
-  border: 2px dashed var(--color-cream);
-  border-radius: var(--radius-12);
-  background-color: var(--color-white);
+.booking__note {
+  max-width: 55ch;
   color: var(--color-charcoal);
+}
+
+.booking__note a {
+  text-decoration: underline;
 }
 
 /* ---- Confirmation ------------------------------------------------------- */

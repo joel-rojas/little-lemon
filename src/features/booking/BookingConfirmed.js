@@ -4,15 +4,6 @@ import Button from "../../shared/ui/button/button";
 import ROUTES from "../../app/routes";
 import "./Booking.css";
 
-/**
- * Shown after a reservation is submitted.
- *
- * The booking details arrive in router location state rather than the URL: a
- * confirmation is not a page worth bookmarking or sharing, and a reload should
- * not reassert a booking that may no longer exist. When there is no state —
- * someone typed the URL, or reloaded — the page still works and simply omits
- * the summary.
- */
 export default function BookingConfirmed() {
   useDocumentTitle("Reservation confirmed");
   const { state } = useLocation();
