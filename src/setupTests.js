@@ -21,4 +21,5 @@ global.submitAPI = jest.fn(() => true);
 beforeEach(() => {
   global.fetchAPI.mockClear();
   global.submitAPI.mockClear();
+  sessionStorage.clear();
 });

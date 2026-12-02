@@ -285,12 +285,74 @@ describe("validateBooking", () => {
   });
 });
 
+describe("BookingForm persistence", () => {
+  const STORED = {
+    date: "2030-06-15",
+    time: "19:00",
+    guests: 3,
+    occasion: "Birthday",
+  };
+
+  function store(booking) {
+    sessionStorage.setItem("littleLemon.booking", JSON.stringify(booking));
+  }
+
+  test("restores the fields from the previous visit", () => {
+    store(STORED);
+    renderForm({ availableTimes: TIMES });
+
+    expect(dateField()).toHaveValue("2030-06-15");
+    expect(timeField()).toHaveTextContent("19:00");
+    expect(guestsField()).toHaveValue(3);
+    expect(occasionField()).toHaveTextContent("Birthday");
+  });
+
+  test("keeps a restored time that the list still offers", () => {
+    store({ ...STORED, time: "20:00" });
+    renderForm({ availableTimes: TIMES });
+    expect(timeField()).toHaveTextContent("20:00");
+  });
+
+  test("persists each field as it is filled in", () => {
+    renderForm({ availableTimes: TIMES });
+
+    setDate(FUTURE_DATE);
+    pick(timeField(), "20:00");
+    setGuests("4");
+    pick(occasionField(), "Anniversary");
+
+    expect(JSON.parse(sessionStorage.getItem("littleLemon.booking"))).toEqual({
+      date: FUTURE_DATE,
+      time: "20:00",
+      guests: "4",
+      occasion: "Anniversary",
+    });
+  });
+
+  test("starts empty when nothing was stored", () => {
+    renderForm({ availableTimes: TIMES });
+    expect(dateField()).toHaveValue("");
+    expect(occasionField()).toHaveTextContent("Select occasion");
+  });
+});
+
 describe("initializeTimes", () => {
   test("asks the API for today's times", () => {
     const times = initializeTimes();
     expect(fetchAPI).toHaveBeenCalledTimes(1);
     expect(fetchAPI.mock.calls[0][0]).toBeInstanceOf(Date);
     expect(times).toEqual(TIMES);
+  });
+
+  test("asks the API for the stored date when one was persisted", () => {
+    sessionStorage.setItem(
+      "littleLemon.booking",
+      JSON.stringify({ date: "2030-06-15" })
+    );
+
+    initializeTimes();
+
+    expect(fetchAPI.mock.calls[0][0].toISOString()).toContain("2030-06-15");
   });
 });
 
@@ -360,6 +422,29 @@ describe("the booking page", () => {
     expect(screen.getByText("20:00")).toBeInTheDocument();
     expect(screen.getByText("4")).toBeInTheDocument();
     expect(screen.getByText("Anniversary")).toBeInTheDocument();
+  });
+
+  test("clears the stored booking once the reservation is made", () => {
+    renderBookingPage();
+
+    setDate(FUTURE_DATE);
+    expect(sessionStorage.getItem("littleLemon.booking")).not.toBeNull();
+
+    userEvent.click(submitButton());
+
+    expect(sessionStorage.getItem("littleLemon.booking")).toBeNull();
+  });
+
+  test("restores an in-progress booking after a reload", () => {
+    const { unmount } = renderBookingPage();
+    setDate(FUTURE_DATE);
+    setGuests("6");
+    unmount();
+
+    renderBookingPage();
+
+    expect(dateField()).toHaveValue(FUTURE_DATE);
+    expect(guestsField()).toHaveValue(6);
   });
 
   test("stays put when the API rejects the booking", () => {

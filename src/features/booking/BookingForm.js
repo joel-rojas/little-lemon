@@ -3,6 +3,7 @@ import Button from "../../shared/ui/button/button";
 import Dropdown from "../../shared/ui/dropdown/dropdown";
 import GlassesIcon from "../../shared/icons/GlassesIcon";
 import ClockIcon from "../../shared/icons/ClockIcon";
+import { readBooking, writeBooking } from "./bookingStorage";
 import "./BookingForm.css";
 
 const OCCASIONS = [
@@ -57,10 +58,11 @@ export function validateBooking({ date, time, guests }, availableTimes = []) {
 }
 
 export default function BookingForm({ availableTimes = [], dispatch, submitForm }) {
-  const [date, setDate] = useState("");
-  const [time, setTime] = useState(availableTimes[0] ?? "");
-  const [guests, setGuests] = useState(1);
-  const [occasion, setOccasion] = useState("");
+  const [restored] = useState(readBooking);
+  const [date, setDate] = useState(restored?.date ?? "");
+  const [time, setTime] = useState(restored?.time ?? availableTimes[0] ?? "");
+  const [guests, setGuests] = useState(restored?.guests ?? 1);
+  const [occasion, setOccasion] = useState(restored?.occasion ?? "");
 
   const [errors, setErrors] = useState({});
   const [hasSubmitted, setHasSubmitted] = useState(false);
@@ -71,6 +73,10 @@ export default function BookingForm({ availableTimes = [], dispatch, submitForm 
       setTime(availableTimes[0] ?? "");
     }
   }, [availableTimes, time]);
+
+  useEffect(() => {
+    writeBooking({ date, time, guests, occasion });
+  }, [date, time, guests, occasion]);
 
   useEffect(() => {
     if (!hasSubmitted) return;

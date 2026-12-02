@@ -4,10 +4,13 @@ import { useNavigate } from "react-router-dom";
 import useDocumentTitle from "../../shared/hooks/useDocumentTitle";
 import BookingForm from "./BookingForm";
 import ROUTES from "../../app/routes";
+import { clearBooking, readBooking } from "./bookingStorage";
 import "./Booking.css";
 
 export function initializeTimes() {
-  return fetchAPI(new Date());
+  const stored = readBooking();
+  const date = stored?.date ? new Date(stored.date) : new Date();
+  return fetchAPI(Number.isNaN(date.getTime()) ? new Date() : date);
 }
 
 export function updateTimes(availableTimes, action) {
@@ -33,6 +36,7 @@ export default function BookingPage() {
 
   function submitForm(booking) {
     if (!submitAPI(booking)) return false;
+    clearBooking();
     navigate(ROUTES.reservationsConfirmed, { state: { booking } });
     return true;
   }
