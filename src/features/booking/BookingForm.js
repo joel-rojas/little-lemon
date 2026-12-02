@@ -24,6 +24,7 @@ const FIELD_IDS = {
   date: "res-date",
   time: "res-time",
   guests: "guests",
+  occasion: "occasion",
 };
 
 export function today() {
@@ -32,7 +33,7 @@ export function today() {
   return local.toISOString().slice(0, 10);
 }
 
-export function validateBooking({ date, time, guests }, availableTimes = []) {
+export function validateBooking({ date, time, guests, occasion }, availableTimes = []) {
   const errors = {};
 
   if (!date) {
@@ -54,6 +55,10 @@ export function validateBooking({ date, time, guests }, availableTimes = []) {
     errors.guests = `Choose between ${MIN_GUESTS} and ${MAX_GUESTS} guests.`;
   }
 
+  if (!occasion) {
+    errors.occasion = "Choose an occasion.";
+  }
+
   return errors;
 }
 
@@ -65,10 +70,11 @@ export default function BookingForm({ availableTimes = [], dispatch, submitForm 
   const [occasion, setOccasion] = useState(restored?.occasion ?? "");
 
   const [touched, setTouched] = useState({});
+  const [dirty, setDirty] = useState(false);
   const [hasSubmitted, setHasSubmitted] = useState(false);
   const [submitFailed, setSubmitFailed] = useState(false);
 
-  const errors = validateBooking({ date, time, guests }, availableTimes);
+  const errors = validateBooking({ date, time, guests, occasion }, availableTimes);
   const isValid = Object.keys(errors).length === 0;
 
   useEffect(() => {
@@ -89,16 +95,33 @@ export default function BookingForm({ availableTimes = [], dispatch, submitForm 
     });
   }
 
+  function markDirty() {
+    setDirty(true);
+  }
+
   function handleDateChange(event) {
     const nextDate = event.target.value;
     setDate(nextDate);
     markTouched("date", "time");
+    markDirty();
     dispatch?.({ type: "dateChanged", date: nextDate });
   }
 
   function handleTimeChange(nextTime) {
     setTime(nextTime);
     markTouched("time");
+    markDirty();
+  }
+
+  function handleOccasionChange(nextOccasion) {
+    setOccasion(nextOccasion);
+    markTouched("occasion");
+    markDirty();
+  }
+
+  function handleGuestsChange(event) {
+    setGuests(event.target.value);
+    markDirty();
   }
 
   function handleSubmit(event) {
@@ -117,7 +140,7 @@ export default function BookingForm({ availableTimes = [], dispatch, submitForm 
   }
 
   function errorFor(field) {
-    return touched[field] || hasSubmitted ? errors[field] : undefined;
+    return dirty || touched[field] || hasSubmitted ? errors[field] : undefined;
   }
 
   function describedBy(field) {
@@ -175,7 +198,7 @@ export default function BookingForm({ availableTimes = [], dispatch, submitForm 
           step="1"
           inputMode="numeric"
           value={guests}
-          onChange={(event) => setGuests(event.target.value)}
+          onChange={handleGuestsChange}
           onBlur={() => markTouched("guests")}
           required
           aria-invalid={errorFor("guests") ? true : undefined}
@@ -186,16 +209,23 @@ export default function BookingForm({ availableTimes = [], dispatch, submitForm 
         )}
       </div>
 
-      <Dropdown
-        id="occasion"
-        name="occasion"
-        label="Occasion"
-        placeholder="Select occasion"
-        options={OCCASIONS}
-        value={occasion}
-        onChange={setOccasion}
-        icon={<GlassesIcon />}
-      />
+      <div className="booking-form__field">
+        <Dropdown
+          id="occasion"
+          name="occasion"
+          label="Occasion"
+          placeholder="Select occasion"
+          options={OCCASIONS}
+          value={occasion}
+          onChange={handleOccasionChange}
+          icon={<GlassesIcon />}
+          invalid={Boolean(errorFor("occasion"))}
+          describedBy={describedBy("occasion")}
+        />
+        {errorFor("occasion") && (
+          <p className="booking-form__error" id="occasion-error">{errorFor("occasion")}</p>
+        )}
+      </div>
 
       {submitFailed && (
         <p className="booking-form__error" role="alert">

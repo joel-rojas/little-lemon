@@ -159,22 +159,46 @@ describe("BookingForm", () => {
     });
   });
 
-  test("submits without an occasion, which is optional", () => {
-    const submitForm = jest.fn(() => true);
+  test("refuses a booking with no occasion", () => {
+    const submitForm = jest.fn();
     renderForm({ availableTimes: TIMES, submitForm });
 
     setDate(FUTURE_DATE);
-    userEvent.click(submitButton());
 
-    expect(submitForm).toHaveBeenCalledWith(
-      expect.objectContaining({ occasion: "" })
+    expect(screen.getByText("Choose an occasion.")).toBeInTheDocument();
+    expect(submitButton()).toBeDisabled();
+    expect(submitForm).not.toHaveBeenCalled();
+  });
+
+  test("marks the occasion dropdown and points at its message", () => {
+    renderForm({ availableTimes: TIMES, submitForm: jest.fn() });
+
+    setDate(FUTURE_DATE);
+
+    expect(occasionField()).toHaveAttribute("aria-invalid", "true");
+    expect(occasionField()).toHaveAttribute("aria-describedby", "occasion-error");
+    expect(document.getElementById("occasion-error")).toHaveTextContent(
+      "Choose an occasion."
     );
+  });
+
+  test("clears the occasion message once one is chosen", () => {
+    renderForm({ availableTimes: TIMES, submitForm: jest.fn() });
+
+    setDate(FUTURE_DATE);
+    expect(screen.getByText("Choose an occasion.")).toBeInTheDocument();
+
+    pick(occasionField(), "Birthday");
+
+    expect(screen.queryByText("Choose an occasion.")).not.toBeInTheDocument();
+    expect(submitButton()).toBeEnabled();
   });
 
   test("reports a submission the API rejects", () => {
     renderForm({ availableTimes: TIMES, submitForm: () => false });
 
     setDate(FUTURE_DATE);
+    pick(occasionField(), "Birthday");
     userEvent.click(submitButton());
 
     expect(screen.getByRole("alert")).toHaveTextContent(
@@ -193,6 +217,9 @@ describe("BookingForm validation", () => {
     expect(submitForm).not.toHaveBeenCalled();
 
     setDate(FUTURE_DATE);
+    expect(submitButton()).toBeDisabled();
+
+    pick(occasionField(), "Birthday");
 
     expect(submitButton()).toBeEnabled();
   });
@@ -201,6 +228,7 @@ describe("BookingForm validation", () => {
     renderForm({ availableTimes: TIMES, submitForm: jest.fn() });
 
     setDate(FUTURE_DATE);
+    pick(occasionField(), "Birthday");
     expect(submitButton()).toBeEnabled();
 
     setGuests("11");
@@ -295,7 +323,12 @@ describe("BookingForm validation", () => {
 });
 
 describe("validateBooking", () => {
-  const valid = { date: FUTURE_DATE, time: "20:00", guests: 4 };
+  const valid = {
+    date: FUTURE_DATE,
+    time: "20:00",
+    guests: 4,
+    occasion: "Anniversary",
+  };
 
   test("passes a complete booking", () => {
     expect(validateBooking(valid, TIMES)).toEqual({});
@@ -315,6 +348,12 @@ describe("validateBooking", () => {
 
   test("accepts today", () => {
     expect(validateBooking({ ...valid, date: today() }, TIMES)).toEqual({});
+  });
+
+  test("rejects a booking with no occasion", () => {
+    expect(validateBooking({ ...valid, occasion: "" }, TIMES)).toHaveProperty(
+      "occasion"
+    );
   });
 });
 
@@ -462,6 +501,7 @@ describe("the booking page", () => {
     renderBookingPage();
 
     setDate(FUTURE_DATE);
+    pick(occasionField(), "Birthday");
     expect(sessionStorage.getItem("littleLemon.booking")).not.toBeNull();
 
     userEvent.click(submitButton());
@@ -486,6 +526,7 @@ describe("the booking page", () => {
     renderBookingPage();
 
     setDate(FUTURE_DATE);
+    pick(occasionField(), "Birthday");
     userEvent.click(submitButton());
 
     expect(screen.getByRole("alert")).toBeInTheDocument();
