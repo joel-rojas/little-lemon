@@ -4,7 +4,7 @@ import Button from "../../shared/ui/button/button";
 import ROUTES from "../../app/routes";
 import "./Booking.css";
 
-export default function BookingConfirmed() {
+export default function ConfirmedBooking() {
   useDocumentTitle("Reservation confirmed");
   const { state } = useLocation();
   const booking = state?.booking;

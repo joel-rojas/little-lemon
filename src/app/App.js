@@ -5,7 +5,7 @@ import Header from '../layout/Header/Header';
 import Footer from '../layout/Footer/Footer';
 import Home from '../features/home/Home';
 import BookingPage from '../features/booking/BookingPage';
-import BookingConfirmed from '../features/booking/BookingConfirmed';
+import ConfirmedBooking from '../features/booking/ConfirmedBooking';
 import ComingSoon from '../pages/ComingSoon';
 import NotFound from '../pages/NotFound';
 import ROUTES from './routes';
@@ -54,7 +54,7 @@ function App() {
           <Route path={ROUTES.reservations} element={<BookingPage />} />
           <Route
             path={ROUTES.reservationsConfirmed}
-            element={<BookingConfirmed />}
+            element={<ConfirmedBooking />}
           />
 
           {/* Destinations the navigation offers that the design does not
