@@ -207,6 +207,71 @@ describe("BookingForm", () => {
   });
 });
 
+describe("HTML5 validation attributes", () => {
+  test("the date field constrains itself to today or later", () => {
+    renderForm();
+    const date = dateField();
+
+    expect(date).toHaveAttribute("type", "date");
+    expect(date).toHaveAttribute("id", "res-date");
+    expect(date).toHaveAttribute("name", "res-date");
+    expect(date).toBeRequired();
+    expect(date).toHaveAttribute("min", today());
+    expect(date).not.toHaveAttribute("max");
+  });
+
+  test("the guest field constrains itself to 1 to 10 whole people", () => {
+    renderForm();
+    const guests = guestsField();
+
+    expect(guests).toHaveAttribute("type", "number");
+    expect(guests).toHaveAttribute("id", "guests");
+    expect(guests).toHaveAttribute("name", "guests");
+    expect(guests).toBeRequired();
+    expect(guests).toHaveAttribute("min", "1");
+    expect(guests).toHaveAttribute("max", "10");
+    expect(guests).toHaveAttribute("step", "1");
+    expect(guests).toHaveAttribute("inputMode", "numeric");
+  });
+
+  test("the time field carries the combobox attributes and posts its value", () => {
+    renderForm({ availableTimes: TIMES });
+    const time = timeField();
+
+    expect(time).toHaveAttribute("id", "res-time");
+    expect(time).toHaveAttribute("aria-haspopup", "listbox");
+    expect(time).toHaveAttribute("aria-expanded", "false");
+    expect(time).toHaveAttribute("aria-controls", "res-time-list");
+    expect(document.querySelector('input[type="hidden"][name="res-time"]'))
+      .toHaveValue(TIMES[0]);
+  });
+
+  test("the occasion field carries the combobox attributes and posts its value", () => {
+    renderForm({ availableTimes: TIMES });
+    const occasion = occasionField();
+
+    expect(occasion).toHaveAttribute("id", "occasion");
+    expect(occasion).toHaveAttribute("aria-haspopup", "listbox");
+    expect(occasion).toHaveAttribute("aria-expanded", "false");
+    expect(occasion).toHaveAttribute("aria-controls", "occasion-list");
+
+    pick(occasion, "Birthday");
+
+    expect(document.querySelector('input[type="hidden"][name="occasion"]'))
+      .toHaveValue("Birthday");
+  });
+
+  test("the form opts out of native bubbles so its own messages are used", () => {
+    renderForm();
+    expect(form()).toHaveAttribute("noValidate");
+  });
+
+  test("the submit button is a submit button", () => {
+    renderForm();
+    expect(submitButton()).toHaveAttribute("type", "submit");
+  });
+});
+
 describe("BookingForm validation", () => {
   test("keeps submit disabled until every field is valid", () => {
     const submitForm = jest.fn();
@@ -354,6 +419,92 @@ describe("validateBooking", () => {
     expect(validateBooking({ ...valid, occasion: "" }, TIMES)).toHaveProperty(
       "occasion"
     );
+  });
+
+  describe("the date rule", () => {
+    test("rejects an empty date", () => {
+      expect(validateBooking({ ...valid, date: "" }, TIMES).date).toBe(
+        "Choose the date you would like to book."
+      );
+    });
+
+    test("rejects yesterday", () => {
+      expect(validateBooking({ ...valid, date: "2020-01-01" }, TIMES).date).toBe(
+        "Choose today or a later date."
+      );
+    });
+
+    test("accepts a date in the future", () => {
+      expect(validateBooking(valid, TIMES).date).toBeUndefined();
+    });
+  });
+
+  describe("the time rule", () => {
+    test("rejects an empty time", () => {
+      expect(validateBooking({ ...valid, time: "" }, TIMES).time).toBe(
+        "Choose a time."
+      );
+    });
+
+    test("rejects a time the date does not offer", () => {
+      expect(validateBooking({ ...valid, time: "23:30" }, TIMES).time).toBe(
+        "That time is not available on the date you chose."
+      );
+    });
+
+    test("rejects every time when the date offers none", () => {
+      expect(validateBooking(valid, []).time).toBeDefined();
+    });
+
+    test("accepts a time the date offers", () => {
+      expect(validateBooking(valid, TIMES).time).toBeUndefined();
+    });
+  });
+
+  describe("the guest rule", () => {
+    test.each([
+      ["empty", ""],
+      ["zero", 0],
+      ["below the minimum", -1],
+      ["above the maximum", 11],
+      ["fractional", "2.5"],
+      ["not a number", "four"],
+    ])("rejects a guest count that is %s", (_label, guests) => {
+      expect(validateBooking({ ...valid, guests }, TIMES)).toHaveProperty(
+        "guests"
+      );
+    });
+
+    test.each([[1], [4], [10], ["7"]])("accepts %s guests", (guests) => {
+      expect(validateBooking({ ...valid, guests }, TIMES).guests).toBeUndefined();
+    });
+  });
+
+  describe("the occasion rule", () => {
+    test("rejects an empty occasion", () => {
+      expect(validateBooking({ ...valid, occasion: "" }, TIMES).occasion).toBe(
+        "Choose an occasion."
+      );
+    });
+
+    test("accepts any occasion the dropdown offers", () => {
+      expect(
+        validateBooking({ ...valid, occasion: "Graduation" }, TIMES).occasion
+      ).toBeUndefined();
+    });
+  });
+
+  test("reports every problem at once, not just the first", () => {
+    const errors = validateBooking(
+      { date: "", time: "", guests: 99, occasion: "" },
+      TIMES
+    );
+    expect(Object.keys(errors).sort()).toEqual([
+      "date",
+      "guests",
+      "occasion",
+      "time",
+    ]);
   });
 });
 
