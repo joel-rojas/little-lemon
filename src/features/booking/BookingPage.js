@@ -1,9 +1,9 @@
+/* global fetchAPI, submitAPI */
 import { useReducer } from "react";
 import { useNavigate } from "react-router-dom";
 import useDocumentTitle from "../../shared/hooks/useDocumentTitle";
 import BookingForm from "./BookingForm";
 import ROUTES from "../../app/routes";
-import { fetchAPI, submitAPI } from "./api";
 import "./Booking.css";
 
 export function initializeTimes() {

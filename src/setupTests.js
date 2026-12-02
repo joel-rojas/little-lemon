@@ -13,3 +13,12 @@ window.scrollTo = jest.fn();
 beforeEach(() => {
   window.scrollTo.mockClear();
 });
+
+// The booking API is a global from a <script> tag that jsdom never loads.
+global.fetchAPI = jest.fn(() => ["17:00", "18:00", "19:00", "20:00", "21:00", "22:00"]);
+global.submitAPI = jest.fn(() => true);
+
+beforeEach(() => {
+  global.fetchAPI.mockClear();
+  global.submitAPI.mockClear();
+});

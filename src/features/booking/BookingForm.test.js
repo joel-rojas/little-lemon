@@ -1,15 +1,10 @@
+/* global fetchAPI, submitAPI */
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import App from "../../app/App";
 import BookingForm, { today, validateBooking } from "./BookingForm";
 import { initializeTimes, updateTimes } from "./BookingPage";
-import { fetchAPI, submitAPI } from "./api";
-
-jest.mock("./api", () => ({
-  fetchAPI: jest.fn(),
-  submitAPI: jest.fn(),
-}));
 
 const TIMES = ["18:00", "19:00", "20:00"];
 
