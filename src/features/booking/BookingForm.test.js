@@ -2,13 +2,26 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import App from "../../app/App";
-import BookingForm from "./BookingForm";
+import BookingForm, { today, validateBooking } from "./BookingForm";
 import { initializeTimes, updateTimes } from "./BookingPage";
+import { fetchAPI, submitAPI } from "./api";
+
+jest.mock("./api", () => ({
+  fetchAPI: jest.fn(),
+  submitAPI: jest.fn(),
+}));
+
+const TIMES = ["18:00", "19:00", "20:00"];
 
 const ROUTER_FUTURE = {
   v7_startTransition: true,
   v7_relativeSplatPath: true,
 };
+
+beforeEach(() => {
+  fetchAPI.mockReset().mockReturnValue(TIMES);
+  submitAPI.mockReset().mockReturnValue(true);
+});
 
 function renderForm(props = {}) {
   return render(
@@ -26,13 +39,27 @@ function renderBookingPage() {
   );
 }
 
+const dateField = () => screen.getByLabelText(/choose date/i);
+const guestsField = () => screen.getByLabelText(/number of guests/i);
 const timeField = () => screen.getByRole("combobox", { name: /choose time/i });
 const occasionField = () => screen.getByRole("combobox", { name: /occasion/i });
+const submitButton = () =>
+  screen.getByRole("button", { name: /make your reservation/i });
 
 function pick(field, option) {
   userEvent.click(field);
   userEvent.click(screen.getByRole("option", { name: option }));
 }
+
+function setDate(value) {
+  fireEvent.change(dateField(), { target: { value } });
+}
+
+function setGuests(value) {
+  fireEvent.change(guestsField(), { target: { value } });
+}
+
+const FUTURE_DATE = "2030-06-15";
 
 describe("BookingForm", () => {
   test("renders the static text of the form", () => {
@@ -46,21 +73,23 @@ describe("BookingForm", () => {
 
   test("renders every reservation field", () => {
     renderForm();
-    expect(screen.getByLabelText(/choose date/i)).toHaveAttribute("type", "date");
+    expect(dateField()).toHaveAttribute("type", "date");
     expect(timeField()).toBeInTheDocument();
-    expect(screen.getByLabelText(/number of guests/i)).toHaveAttribute("type", "number");
+    expect(guestsField()).toHaveAttribute("type", "number");
     expect(occasionField()).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: /make your reservation/i })
-    ).toHaveAttribute("type", "submit");
+    expect(submitButton()).toHaveAttribute("type", "submit");
   });
 
   test("the guest count is bounded", () => {
     renderForm();
-    const guests = screen.getByLabelText(/number of guests/i);
-    expect(guests).toHaveAttribute("min", "1");
-    expect(guests).toHaveAttribute("max", "10");
-    expect(guests).toHaveValue(1);
+    expect(guestsField()).toHaveAttribute("min", "1");
+    expect(guestsField()).toHaveAttribute("max", "10");
+    expect(guestsField()).toHaveValue(1);
+  });
+
+  test("the date cannot be set earlier than today", () => {
+    renderForm();
+    expect(dateField()).toHaveAttribute("min", today());
   });
 
   test("the occasion dropdown offers every occasion", () => {
@@ -80,23 +109,21 @@ describe("BookingForm", () => {
   });
 
   test("lists the times it is handed", () => {
-    renderForm({ availableTimes: ["18:00", "19:30"] });
+    renderForm({ availableTimes: TIMES });
     userEvent.click(timeField());
     const options = within(screen.getByRole("listbox")).getAllByRole("option");
-    expect(options.map((o) => o.textContent)).toEqual(["18:00", "19:30"]);
+    expect(options.map((o) => o.textContent)).toEqual(TIMES);
   });
 
   test("dispatches the chosen date when the date changes", () => {
     const dispatch = jest.fn();
-    renderForm({ availableTimes: ["18:00"], dispatch });
+    renderForm({ availableTimes: TIMES, dispatch });
 
-    fireEvent.change(screen.getByLabelText(/choose date/i), {
-      target: { value: "2026-12-24" },
-    });
+    setDate(FUTURE_DATE);
 
     expect(dispatch).toHaveBeenCalledWith({
       type: "dateChanged",
-      date: "2026-12-24",
+      date: FUTURE_DATE,
     });
   });
 
@@ -113,85 +140,243 @@ describe("BookingForm", () => {
 
     expect(timeField()).toHaveTextContent("20:00");
   });
+
+  test("hands a valid booking to submitForm", () => {
+    const submitForm = jest.fn(() => true);
+    renderForm({ availableTimes: TIMES, submitForm });
+
+    setDate(FUTURE_DATE);
+    pick(timeField(), "20:00");
+    setGuests("4");
+    pick(occasionField(), "Anniversary");
+    userEvent.click(submitButton());
+
+    expect(submitForm).toHaveBeenCalledWith({
+      date: FUTURE_DATE,
+      time: "20:00",
+      guests: 4,
+      occasion: "Anniversary",
+    });
+  });
+
+  test("submits without an occasion, which is optional", () => {
+    const submitForm = jest.fn(() => true);
+    renderForm({ availableTimes: TIMES, submitForm });
+
+    setDate(FUTURE_DATE);
+    userEvent.click(submitButton());
+
+    expect(submitForm).toHaveBeenCalledWith(
+      expect.objectContaining({ occasion: "" })
+    );
+  });
+
+  test("reports a submission the API rejects", () => {
+    renderForm({ availableTimes: TIMES, submitForm: () => false });
+
+    setDate(FUTURE_DATE);
+    userEvent.click(submitButton());
+
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      /could not save your reservation/i
+    );
+  });
+});
+
+describe("BookingForm validation", () => {
+  test("refuses a booking with no date and says so", () => {
+    const submitForm = jest.fn();
+    renderForm({ availableTimes: TIMES, submitForm });
+
+    userEvent.click(submitButton());
+
+    expect(submitForm).not.toHaveBeenCalled();
+    expect(
+      screen.getByText("Choose the date you would like to book.")
+    ).toBeInTheDocument();
+  });
+
+  test("refuses a date in the past", () => {
+    const submitForm = jest.fn();
+    renderForm({ availableTimes: TIMES, submitForm });
+
+    setDate("2020-01-01");
+    userEvent.click(submitButton());
+
+    expect(submitForm).not.toHaveBeenCalled();
+    expect(screen.getByText("Choose today or a later date.")).toBeInTheDocument();
+  });
+
+  test("refuses a guest count outside 1 to 10", () => {
+    const submitForm = jest.fn();
+    renderForm({ availableTimes: TIMES, submitForm });
+
+    setDate(FUTURE_DATE);
+    setGuests("11");
+    userEvent.click(submitButton());
+
+    expect(submitForm).not.toHaveBeenCalled();
+    expect(screen.getByText("Choose between 1 and 10 guests.")).toBeInTheDocument();
+  });
+
+  test("refuses a booking with no time available", () => {
+    const submitForm = jest.fn();
+    renderForm({ availableTimes: [], submitForm });
+
+    setDate(FUTURE_DATE);
+    userEvent.click(submitButton());
+
+    expect(submitForm).not.toHaveBeenCalled();
+    expect(screen.getByText("Choose a time.")).toBeInTheDocument();
+  });
+
+  test("marks the failing field and points at its message", () => {
+    renderForm({ availableTimes: TIMES, submitForm: jest.fn() });
+
+    userEvent.click(submitButton());
+
+    expect(dateField()).toHaveAttribute("aria-invalid", "true");
+    expect(dateField()).toHaveAttribute("aria-describedby", "res-date-error");
+    expect(document.getElementById("res-date-error")).toHaveTextContent(
+      "Choose the date you would like to book."
+    );
+  });
+
+  test("moves focus to the first field that failed", () => {
+    renderForm({ availableTimes: TIMES, submitForm: jest.fn() });
+
+    userEvent.click(submitButton());
+
+    expect(dateField()).toHaveFocus();
+  });
+
+  test("clears a message once the field is corrected", () => {
+    renderForm({ availableTimes: TIMES, submitForm: jest.fn() });
+
+    userEvent.click(submitButton());
+    expect(
+      screen.getByText("Choose the date you would like to book.")
+    ).toBeInTheDocument();
+
+    setDate(FUTURE_DATE);
+
+    expect(
+      screen.queryByText("Choose the date you would like to book.")
+    ).not.toBeInTheDocument();
+  });
+});
+
+describe("validateBooking", () => {
+  const valid = { date: FUTURE_DATE, time: "20:00", guests: 4 };
+
+  test("passes a complete booking", () => {
+    expect(validateBooking(valid, TIMES)).toEqual({});
+  });
+
+  test("rejects a time the date does not offer", () => {
+    expect(validateBooking({ ...valid, time: "23:30" }, TIMES)).toHaveProperty(
+      "time"
+    );
+  });
+
+  test("rejects a fractional guest count", () => {
+    expect(validateBooking({ ...valid, guests: "2.5" }, TIMES)).toHaveProperty(
+      "guests"
+    );
+  });
+
+  test("accepts today", () => {
+    expect(validateBooking({ ...valid, date: today() }, TIMES)).toEqual({});
+  });
 });
 
 describe("initializeTimes", () => {
-  test("returns the restaurant's opening hours", () => {
-    expect(initializeTimes()).toEqual([
-      "17:00",
-      "18:00",
-      "19:00",
-      "20:00",
-      "21:00",
-      "22:00",
-    ]);
-  });
-
-  test("returns a non-empty array", () => {
+  test("asks the API for today's times", () => {
     const times = initializeTimes();
-    expect(Array.isArray(times)).toBe(true);
-    expect(times.length).toBeGreaterThan(0);
+    expect(fetchAPI).toHaveBeenCalledTimes(1);
+    expect(fetchAPI.mock.calls[0][0]).toBeInstanceOf(Date);
+    expect(times).toEqual(TIMES);
   });
 });
 
 describe("updateTimes", () => {
-  test("returns the same value it is given in the state", () => {
-    const initial = initializeTimes();
-    expect(
-      updateTimes(initial, { type: "dateChanged", date: "2026-12-24" })
-    ).toEqual(initial);
+  test("asks the API for the times on the date it is given", () => {
+    fetchAPI.mockReturnValue(["21:00"]);
+
+    const times = updateTimes(TIMES, {
+      type: "dateChanged",
+      date: "2026-12-24",
+    });
+
+    expect(fetchAPI).toHaveBeenCalledTimes(1);
+    expect(fetchAPI.mock.calls[0][0].toISOString()).toContain("2026-12-24");
+    expect(times).toEqual(["21:00"]);
+  });
+
+  test("returns no times when the date is cleared", () => {
+    expect(updateTimes(TIMES, { type: "dateChanged", date: "" })).toEqual([]);
+    expect(fetchAPI).not.toHaveBeenCalled();
   });
 
   test("returns the state untouched for an unknown action", () => {
-    const initial = initializeTimes();
-    expect(updateTimes(initial, { type: "somethingElse" })).toBe(initial);
+    expect(updateTimes(TIMES, { type: "somethingElse" })).toBe(TIMES);
   });
 });
 
 describe("the booking page", () => {
-  test("feeds the form the times the reducer initialized", () => {
+  test("feeds the form the times the API returned", () => {
     renderBookingPage();
     userEvent.click(timeField());
     const options = within(screen.getByRole("listbox")).getAllByRole("option");
-    expect(options.map((o) => o.textContent)).toEqual(initializeTimes());
+    expect(options.map((o) => o.textContent)).toEqual(TIMES);
   });
 
-  test("each field holds what the user enters", () => {
+  test("asks the API again when the date changes", () => {
     renderBookingPage();
-    fireEvent.change(screen.getByLabelText(/choose date/i), {
-      target: { value: "2026-12-24" },
-    });
-    pick(timeField(), "20:00");
-    fireEvent.change(screen.getByLabelText(/number of guests/i), {
-      target: { value: "4" },
-    });
-    pick(occasionField(), "Anniversary");
+    fetchAPI.mockClear().mockReturnValue(["21:00", "21:30"]);
 
-    expect(screen.getByLabelText(/choose date/i)).toHaveValue("2026-12-24");
-    expect(timeField()).toHaveTextContent("20:00");
-    expect(screen.getByLabelText(/number of guests/i)).toHaveValue(4);
-    expect(occasionField()).toHaveTextContent("Anniversary");
+    setDate(FUTURE_DATE);
+
+    expect(fetchAPI).toHaveBeenCalledTimes(1);
+    userEvent.click(timeField());
+    const options = within(screen.getByRole("listbox")).getAllByRole("option");
+    expect(options.map((o) => o.textContent)).toEqual(["21:00", "21:30"]);
   });
 
-  test("submitting carries the reservation to the confirmation page", () => {
+  test("submits the reservation and shows the confirmation", () => {
     renderBookingPage();
-    fireEvent.change(screen.getByLabelText(/choose date/i), {
-      target: { value: "2026-12-24" },
-    });
+
+    setDate(FUTURE_DATE);
     pick(timeField(), "20:00");
-    fireEvent.change(screen.getByLabelText(/number of guests/i), {
-      target: { value: "4" },
-    });
+    setGuests("4");
     pick(occasionField(), "Anniversary");
+    userEvent.click(submitButton());
 
-    userEvent.click(screen.getByRole("button", { name: /make your reservation/i }));
-
+    expect(submitAPI).toHaveBeenCalledWith({
+      date: FUTURE_DATE,
+      time: "20:00",
+      guests: 4,
+      occasion: "Anniversary",
+    });
     expect(
       screen.getByRole("heading", { level: 1, name: /your table is booked/i })
     ).toBeInTheDocument();
-    expect(screen.getByText("2026-12-24")).toBeInTheDocument();
+    expect(screen.getByText(FUTURE_DATE)).toBeInTheDocument();
     expect(screen.getByText("20:00")).toBeInTheDocument();
     expect(screen.getByText("4")).toBeInTheDocument();
     expect(screen.getByText("Anniversary")).toBeInTheDocument();
+  });
+
+  test("stays put when the API rejects the booking", () => {
+    submitAPI.mockReturnValue(false);
+    renderBookingPage();
+
+    setDate(FUTURE_DATE);
+    userEvent.click(submitButton());
+
+    expect(screen.getByRole("alert")).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { level: 1, name: /reserve a table/i })
+    ).toBeInTheDocument();
   });
 });

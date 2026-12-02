@@ -11,6 +11,7 @@
   --color-charcoal: #333333;     /* highlight dark — body text */
   --color-white: #ffffff;
   --color-black: #000000;        /* nav + footer link text, per Figma */
+  --color-error: #b3261e;        /* form validation messages */
   --color-footer-bg: #d9d9d9;    /* footer background. Looks like a Figma
                                     default grey, but it is what is drawn. */
 

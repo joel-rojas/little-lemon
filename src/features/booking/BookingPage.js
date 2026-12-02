@@ -1,18 +1,21 @@
 import { useReducer } from "react";
+import { useNavigate } from "react-router-dom";
 import useDocumentTitle from "../../shared/hooks/useDocumentTitle";
 import BookingForm from "./BookingForm";
+import ROUTES from "../../app/routes";
+import { fetchAPI, submitAPI } from "./api";
 import "./Booking.css";
 
-const DEFAULT_TIMES = ["17:00", "18:00", "19:00", "20:00", "21:00", "22:00"];
-
 export function initializeTimes() {
-  return DEFAULT_TIMES;
+  return fetchAPI(new Date());
 }
 
 export function updateTimes(availableTimes, action) {
   switch (action.type) {
-    case "dateChanged":
-      return DEFAULT_TIMES;
+    case "dateChanged": {
+      const date = new Date(action.date);
+      return Number.isNaN(date.getTime()) ? [] : fetchAPI(date);
+    }
     default:
       return availableTimes;
   }
@@ -20,12 +23,19 @@ export function updateTimes(availableTimes, action) {
 
 export default function BookingPage() {
   useDocumentTitle("Reserve a Table");
+  const navigate = useNavigate();
 
   const [availableTimes, dispatch] = useReducer(
     updateTimes,
     undefined,
     initializeTimes
   );
+
+  function submitForm(booking) {
+    if (!submitAPI(booking)) return false;
+    navigate(ROUTES.reservationsConfirmed, { state: { booking } });
+    return true;
+  }
 
   return (
     <section className="booking" aria-labelledby="booking-title">
@@ -36,7 +46,11 @@ export default function BookingPage() {
           we will hold a table for you.
         </p>
 
-        <BookingForm availableTimes={availableTimes} dispatch={dispatch} />
+        <BookingForm
+          availableTimes={availableTimes}
+          dispatch={dispatch}
+          submitForm={submitForm}
+        />
 
         <p className="booking__note">
           Prefer to speak to someone? Call us on{" "}

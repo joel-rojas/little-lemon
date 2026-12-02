@@ -17,6 +17,8 @@ export default function Dropdown({
   name,
   id,
   disabled = false,
+  invalid = false,
+  describedBy,
   className = "",
 }) {
   const generatedId = useId();
@@ -125,6 +127,8 @@ export default function Dropdown({
         aria-expanded={open}
         aria-controls={listId}
         aria-labelledby={label ? `${labelId} ${baseId}` : undefined}
+        aria-invalid={invalid || undefined}
+        aria-describedby={describedBy}
         disabled={disabled}
         onClick={() => (open ? close() : openAt(Math.max(selectedIndex, 0)))}
         onKeyDown={onTriggerKeyDown}

@@ -49,3 +49,19 @@
   font-size: var(--fs-body);
   line-height: var(--lh-body);
 }
+
+.booking-form__error {
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+  font-weight: var(--fw-bold);
+  color: var(--color-error);
+}
+
+.booking-form input[aria-invalid="true"] {
+  border-color: var(--color-error);
+  border-width: 2px;
+}
+
+.booking-form .dropdown__trigger[aria-invalid="true"] {
+  box-shadow: 0 0 0 2px var(--color-error), 0 4px 4px rgb(0 0 0 / 25%);
+}
