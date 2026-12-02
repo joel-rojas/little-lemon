@@ -342,6 +342,7 @@ describe("initializeTimes", () => {
     expect(fetchAPI).toHaveBeenCalledTimes(1);
     expect(fetchAPI.mock.calls[0][0]).toBeInstanceOf(Date);
     expect(times).toEqual(TIMES);
+    expect(times.length).toBeGreaterThan(0);
   });
 
   test("asks the API for the stored date when one was persisted", () => {
