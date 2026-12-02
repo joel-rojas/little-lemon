@@ -52,7 +52,10 @@ function setDate(value) {
 
 function setGuests(value) {
   fireEvent.change(guestsField(), { target: { value } });
+  fireEvent.blur(guestsField());
 }
+
+const form = () => document.querySelector(".booking-form");
 
 const FUTURE_DATE = "2030-06-15";
 
@@ -79,6 +82,8 @@ describe("BookingForm", () => {
     renderForm();
     expect(guestsField()).toHaveAttribute("min", "1");
     expect(guestsField()).toHaveAttribute("max", "10");
+    expect(guestsField()).toHaveAttribute("step", "1");
+    expect(guestsField()).toHaveAttribute("required");
     expect(guestsField()).toHaveValue(1);
   });
 
@@ -179,13 +184,39 @@ describe("BookingForm", () => {
 });
 
 describe("BookingForm validation", () => {
-  test("refuses a booking with no date and says so", () => {
+  test("keeps submit disabled until every field is valid", () => {
     const submitForm = jest.fn();
     renderForm({ availableTimes: TIMES, submitForm });
 
+    expect(submitButton()).toBeDisabled();
     userEvent.click(submitButton());
-
     expect(submitForm).not.toHaveBeenCalled();
+
+    setDate(FUTURE_DATE);
+
+    expect(submitButton()).toBeEnabled();
+  });
+
+  test("disables submit again when a field is made invalid", () => {
+    renderForm({ availableTimes: TIMES, submitForm: jest.fn() });
+
+    setDate(FUTURE_DATE);
+    expect(submitButton()).toBeEnabled();
+
+    setGuests("11");
+
+    expect(submitButton()).toBeDisabled();
+  });
+
+  test("shows a field's message once the field is left, without submitting", () => {
+    renderForm({ availableTimes: TIMES, submitForm: jest.fn() });
+
+    expect(
+      screen.queryByText("Choose the date you would like to book.")
+    ).not.toBeInTheDocument();
+
+    fireEvent.blur(dateField());
+
     expect(
       screen.getByText("Choose the date you would like to book.")
     ).toBeInTheDocument();
@@ -228,7 +259,7 @@ describe("BookingForm validation", () => {
   test("marks the failing field and points at its message", () => {
     renderForm({ availableTimes: TIMES, submitForm: jest.fn() });
 
-    userEvent.click(submitButton());
+    fireEvent.blur(dateField());
 
     expect(dateField()).toHaveAttribute("aria-invalid", "true");
     expect(dateField()).toHaveAttribute("aria-describedby", "res-date-error");
@@ -237,18 +268,20 @@ describe("BookingForm validation", () => {
     );
   });
 
-  test("moves focus to the first field that failed", () => {
-    renderForm({ availableTimes: TIMES, submitForm: jest.fn() });
+  test("refuses a submit that bypasses the disabled button", () => {
+    const submitForm = jest.fn();
+    renderForm({ availableTimes: TIMES, submitForm });
 
-    userEvent.click(submitButton());
+    fireEvent.submit(form());
 
+    expect(submitForm).not.toHaveBeenCalled();
     expect(dateField()).toHaveFocus();
   });
 
   test("clears a message once the field is corrected", () => {
     renderForm({ availableTimes: TIMES, submitForm: jest.fn() });
 
-    userEvent.click(submitButton());
+    fireEvent.blur(dateField());
     expect(
       screen.getByText("Choose the date you would like to book.")
     ).toBeInTheDocument();

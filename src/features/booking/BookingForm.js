@@ -64,9 +64,12 @@ export default function BookingForm({ availableTimes = [], dispatch, submitForm 
   const [guests, setGuests] = useState(restored?.guests ?? 1);
   const [occasion, setOccasion] = useState(restored?.occasion ?? "");
 
-  const [errors, setErrors] = useState({});
+  const [touched, setTouched] = useState({});
   const [hasSubmitted, setHasSubmitted] = useState(false);
   const [submitFailed, setSubmitFailed] = useState(false);
+
+  const errors = validateBooking({ date, time, guests }, availableTimes);
+  const isValid = Object.keys(errors).length === 0;
 
   useEffect(() => {
     if (!availableTimes.includes(time)) {
@@ -78,15 +81,24 @@ export default function BookingForm({ availableTimes = [], dispatch, submitForm 
     writeBooking({ date, time, guests, occasion });
   }, [date, time, guests, occasion]);
 
-  useEffect(() => {
-    if (!hasSubmitted) return;
-    setErrors(validateBooking({ date, time, guests }, availableTimes));
-  }, [hasSubmitted, date, time, guests, availableTimes]);
+  function markTouched(...fields) {
+    setTouched((current) => {
+      const next = { ...current };
+      fields.forEach((field) => { next[field] = true; });
+      return next;
+    });
+  }
 
   function handleDateChange(event) {
     const nextDate = event.target.value;
     setDate(nextDate);
+    markTouched("date", "time");
     dispatch?.({ type: "dateChanged", date: nextDate });
+  }
+
+  function handleTimeChange(nextTime) {
+    setTime(nextTime);
+    markTouched("time");
   }
 
   function handleSubmit(event) {
@@ -94,10 +106,7 @@ export default function BookingForm({ availableTimes = [], dispatch, submitForm 
     setHasSubmitted(true);
     setSubmitFailed(false);
 
-    const nextErrors = validateBooking({ date, time, guests }, availableTimes);
-    setErrors(nextErrors);
-
-    const firstInvalid = Object.keys(FIELD_IDS).find((field) => nextErrors[field]);
+    const firstInvalid = Object.keys(FIELD_IDS).find((field) => errors[field]);
     if (firstInvalid) {
       document.getElementById(FIELD_IDS[firstInvalid])?.focus();
       return;
@@ -107,8 +116,13 @@ export default function BookingForm({ availableTimes = [], dispatch, submitForm 
     if (submitForm && !submitForm(booking)) setSubmitFailed(true);
   }
 
-  const describedBy = (field) =>
-    errors[field] ? `${FIELD_IDS[field]}-error` : undefined;
+  function errorFor(field) {
+    return touched[field] || hasSubmitted ? errors[field] : undefined;
+  }
+
+  function describedBy(field) {
+    return errorFor(field) ? `${FIELD_IDS[field]}-error` : undefined;
+  }
 
   return (
     <form className="booking-form" onSubmit={handleSubmit} noValidate>
@@ -121,12 +135,13 @@ export default function BookingForm({ availableTimes = [], dispatch, submitForm 
           value={date}
           min={today()}
           onChange={handleDateChange}
+          onBlur={() => markTouched("date")}
           required
-          aria-invalid={errors.date ? true : undefined}
+          aria-invalid={errorFor("date") ? true : undefined}
           aria-describedby={describedBy("date")}
         />
-        {errors.date && (
-          <p className="booking-form__error" id="res-date-error">{errors.date}</p>
+        {errorFor("date") && (
+          <p className="booking-form__error" id="res-date-error">{errorFor("date")}</p>
         )}
       </div>
 
@@ -138,13 +153,13 @@ export default function BookingForm({ availableTimes = [], dispatch, submitForm 
           placeholder="Select time"
           options={availableTimes}
           value={time}
-          onChange={setTime}
+          onChange={handleTimeChange}
           icon={<ClockIcon />}
-          invalid={Boolean(errors.time)}
+          invalid={Boolean(errorFor("time"))}
           describedBy={describedBy("time")}
         />
-        {errors.time && (
-          <p className="booking-form__error" id="res-time-error">{errors.time}</p>
+        {errorFor("time") && (
+          <p className="booking-form__error" id="res-time-error">{errorFor("time")}</p>
         )}
       </div>
 
@@ -157,14 +172,17 @@ export default function BookingForm({ availableTimes = [], dispatch, submitForm 
           placeholder="1"
           min={MIN_GUESTS}
           max={MAX_GUESTS}
+          step="1"
+          inputMode="numeric"
           value={guests}
           onChange={(event) => setGuests(event.target.value)}
+          onBlur={() => markTouched("guests")}
           required
-          aria-invalid={errors.guests ? true : undefined}
+          aria-invalid={errorFor("guests") ? true : undefined}
           aria-describedby={describedBy("guests")}
         />
-        {errors.guests && (
-          <p className="booking-form__error" id="guests-error">{errors.guests}</p>
+        {errorFor("guests") && (
+          <p className="booking-form__error" id="guests-error">{errorFor("guests")}</p>
         )}
       </div>
 
@@ -186,7 +204,9 @@ export default function BookingForm({ availableTimes = [], dispatch, submitForm 
         </p>
       )}
 
-      <Button type="submit" size="md">Make Your reservation</Button>
+      <Button type="submit" size="md" disabled={!isValid}>
+        Make Your reservation
+      </Button>
     </form>
   );
 }
