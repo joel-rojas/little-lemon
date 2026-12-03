@@ -61,6 +61,7 @@
   /* ---- Layout ----------------------------------------------------------- */
   --container: 860px;
   --container-wide: 905px;
+  --container-compact: 560px;
   --nav-height: 76px;
   --nav-height-mobile: 80px;
   --page-gutter: var(--space-sm);
@@ -150,6 +151,13 @@ code {
 .container--wide {
   width: min(100% - (var(--page-gutter) * 2), var(--container-wide));
   margin-inline: auto;
+}
+
+@media (max-width: 939px) {
+  .container,
+  .container--wide {
+    width: min(100% - (var(--page-gutter) * 2), var(--container-compact));
+  }
 }
 
 /* ============================================================================

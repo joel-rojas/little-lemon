@@ -16,7 +16,7 @@
   grid-template-columns: 1fr auto;
   align-items: start;
   gap: var(--space-sm) 6px;
-  width: min(100% - (var(--page-gutter) * 2), 821px);
+  width: min(100% - (var(--page-gutter) * 2), var(--container-compact));
   margin-inline: auto;
 }
 
@@ -59,12 +59,13 @@
   border-radius: var(--radius-16);
 }
 
-@media (min-width: 768px) {
+@media (min-width: 940px) {
   .hero {
     padding-block: 17px;
   }
 
   .hero__inner {
+    width: min(100% - (var(--page-gutter) * 2), 821px);
     grid-template-areas:
       "heading image"
       "text    image"

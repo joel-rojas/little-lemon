@@ -23,6 +23,7 @@
 }
 
 .link--footer {
+  overflow-wrap: anywhere;
   font-size: var(--fs-lead);
   line-height: var(--lh-lead);
   font-weight: var(--fw-medium);

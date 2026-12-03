@@ -92,7 +92,7 @@
    Desktop
    ========================================================================== */
 
-@media (min-width: 768px) {
+@media (min-width: 940px) {
   .nav__inner {
     min-height: var(--nav-height);
     justify-content: space-between;

@@ -73,7 +73,7 @@
   align-self: flex-end;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 940px) {
   .about__inner {
     flex-direction: row;
     align-items: flex-start;

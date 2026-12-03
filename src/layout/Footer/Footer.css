@@ -22,7 +22,7 @@
 
 .footer__columns {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
   gap: var(--space-base) var(--space-md);
   width: 100%;
 }
@@ -55,7 +55,7 @@
    Desktop — logo beside the columns, as drawn
    ========================================================================== */
 
-@media (min-width: 768px) {
+@media (min-width: 940px) {
   .footer {
     padding-block: var(--space-4xl) 66px;    
   }
