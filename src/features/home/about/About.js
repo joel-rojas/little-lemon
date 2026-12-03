@@ -4,7 +4,7 @@ import "./About.css";
 
 export default function About() {
   return (
-    <section className="about" id="about" aria-labelledby="about-title">
+    <section className="about" id="about" aria-label="About Little Lemon">
       <div className="about__inner container">
         <div className="about__copy">
           <div className="about__heading">

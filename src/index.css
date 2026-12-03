@@ -12,6 +12,11 @@
   --color-white: #ffffff;
   --color-black: #000000;        /* nav + footer link text, per Figma */
   --color-error: #b3261e;        /* form validation messages */
+
+  /* Darkened for text on light surfaces. The brand values above fail WCAG
+     1.4.3 as text: salmon is 1.93:1 on cream, yellow 1.53:1 on white. */
+  --color-salmon-text: #b94916;  /* 4.51:1 on cream */
+  --color-yellow-text: #af9308;  /* 3.00:1 on white, display sizes only */
   --color-footer-bg: #d9d9d9;    /* footer background. Looks like a Figma
                                     default grey, but it is what is drawn. */
 

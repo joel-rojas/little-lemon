@@ -38,8 +38,7 @@ const dateField = () => screen.getByLabelText(/choose date/i);
 const guestsField = () => screen.getByLabelText(/number of guests/i);
 const timeField = () => screen.getByRole("combobox", { name: /choose time/i });
 const occasionField = () => screen.getByRole("combobox", { name: /occasion/i });
-const submitButton = () =>
-  screen.getByRole("button", { name: /make your reservation/i });
+const submitButton = () => screen.getByRole("button", { name: /on click/i });
 
 function pick(field, option) {
   userEvent.click(field);
@@ -269,6 +268,12 @@ describe("HTML5 validation attributes", () => {
   test("the submit button is a submit button", () => {
     renderForm();
     expect(submitButton()).toHaveAttribute("type", "submit");
+  });
+
+  test("the submit button carries the aria-label the brief asks for", () => {
+    renderForm();
+    expect(submitButton()).toHaveAttribute("aria-label", "On Click");
+    expect(submitButton()).toHaveTextContent("Make Your reservation");
   });
 });
 

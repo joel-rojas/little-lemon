@@ -172,4 +172,17 @@ describe("Dropdown", () => {
     userEvent.click(trigger());
     expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
   });
+
+  test("clicking the label focuses the trigger", () => {
+    const { container } = render(<Harness />);
+    userEvent.click(container.querySelector(".dropdown__label"));
+    expect(trigger()).toHaveFocus();
+  });
+
+  test("the label names the trigger", () => {
+    render(<Harness />);
+    expect(
+      screen.getByRole("combobox", { name: /select occasion/i })
+    ).toBeInTheDocument();
+  });
 });

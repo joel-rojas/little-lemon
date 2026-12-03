@@ -9,6 +9,8 @@
 }
 
 .dropdown__label {
+  width: fit-content;
+  cursor: pointer;
   color: var(--color-black);
   font-size: var(--fs-delivery);
   line-height: 1.21;

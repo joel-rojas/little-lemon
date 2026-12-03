@@ -114,7 +114,13 @@ export default function Dropdown({
   return (
     <div className={`dropdown${className ? ` ${className}` : ""}`} ref={rootRef}>
       {label && (
-        <span className="dropdown__label" id={labelId}>{label}</span>
+        <span
+          className="dropdown__label"
+          id={labelId}
+          onClick={() => triggerRef.current?.focus()}
+        >
+          {label}
+        </span>
       )}
 
       <button

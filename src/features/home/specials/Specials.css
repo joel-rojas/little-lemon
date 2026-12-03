@@ -81,7 +81,7 @@
   font-size: var(--fs-body);
   line-height: var(--lh-body);
   font-weight: var(--fw-bold);
-  color: var(--color-salmon);
+  color: var(--color-salmon-text);
   margin: 0;
   white-space: nowrap;
 }
