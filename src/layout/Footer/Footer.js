@@ -25,7 +25,7 @@ export default function Footer() {
           src={footerLogo}
           alt="Little Lemon"
           width="162"
-          height="279"
+          height="44"
         />
 
         <div className="footer__columns">

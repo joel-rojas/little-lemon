@@ -1,70 +1,110 @@
-# Getting Started with Create React App
+# Little Lemon
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A table-reservation site for a fictional Mediterranean restaurant in Chicago,
+built from a Figma design as the capstone for Meta's Front-End Developer
+certificate.
 
-## Available Scripts
+Create React App 5 · React 19 · React Router 6 · plain CSS, no UI framework.
 
-In the project directory, you can run:
+## Running it
 
-### `npm start`
+```bash
+npm install
+npm start          # http://localhost:3000
+npm test           # watch mode
+npm run build      # production bundle into build/
+```
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+To run the suite once and exit, the way CI does:
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+```bash
+CI=true npx react-scripts test
+```
 
-### `npm test`
+Use `react-scripts test` rather than calling Jest directly — a bare `npx jest`
+skips CRA's Babel configuration and every suite fails to parse.
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+## How it is laid out
 
-### `npm run build`
+```
+src/
+  app/        App shell, routes, the router's scroll-and-focus behaviour
+  features/
+    booking/  the reservation form, its validation, storage and confirmation
+    home/     hero, specials, testimonials, about
+  layout/     Header, Nav, Footer
+  pages/      ComingSoon and NotFound
+  shared/     Button, Dropdown, Link, icons, hooks, contact details, tokens
+```
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+Design tokens — colour, type scale, spacing, the container widths — live in
+`src/index.css` as custom properties. Components read those rather than
+hard-coding values.
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+## The booking API
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+The course supplies `fetchAPI` and `submitAPI` as a classic script, loaded in
+`public/index.html`:
 
-### `npm run eject`
+```html
+<script src="https://cdn.jsdelivr.net/gh/courseraap/capstone@main/api.js"></script>
+```
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+Two things to know about it.
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+**It is not on `window`.** A top-level `const` in a classic script creates a
+script-scoped binding, so `window.fetchAPI` is `undefined` even when the script
+loaded fine. Call the bare identifier, and test for it with
+`typeof fetchAPI === "function"` — anything else throws a `ReferenceError`.
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+**This is the jsDelivr mirror, not the URL the course gives.** The course points
+at `raw.githubusercontent.com`, which serves the file as `text/plain` with
+`nosniff`; Chrome blocks that with `ERR_BLOCKED_BY_ORB` and the booking page
+dies. The mirror is byte-identical (same SHA-256) and served as JavaScript.
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+If the script fails to load, the booking page says so and points the guest at
+the phone number instead of rendering a broken form.
 
-## Learn More
+In tests, `src/setupTests.js` defines both functions as Jest mocks, because
+jsdom never loads the script.
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+## Deploying
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+The app uses client-side routing, so **every path must serve `index.html`**.
+Without that rule, `/reservations` returns 404 on a reload or a shared link —
+a plain static server does not do this for you.
 
-### Code Splitting
+`public/_redirects` carries the rule for Netlify and Cloudflare Pages. For
+other hosts:
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+| Host | Rule |
+|---|---|
+| Netlify, Cloudflare Pages | `public/_redirects` (already here) |
+| Vercel | `{ "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }] }` |
+| nginx | `try_files $uri /index.html;` |
+| Apache | `FallbackResource /index.html` |
+| GitHub Pages | no server rewrites; needs the `404.html` copy trick |
 
-### Analyzing the Bundle Size
+`npm run build` assumes the site is served from the domain root. To host it
+under a sub-path, set `homepage` in `package.json`.
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+The canonical and Open Graph URLs in `public/index.html` point at
+`www.littlelemon.example.com` — a placeholder, since the site has no real
+domain. Change them before any deployment you want indexed.
 
-### Making a Progressive Web App
+## Accessibility
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+The design was followed closely, with two deliberate departures where it failed
+WCAG AA as text: the specials price and the About heading are darkened. Both
+are single custom properties (`--color-salmon-text`, `--color-yellow-text`), so
+reverting is a two-line change.
 
-### Advanced Configuration
+Audited with axe-core across every route, at mobile, tablet and desktop widths,
+including the form mid-error and the dropdown open. Checked by hand for
+keyboard reachability and visible focus.
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
+## Tests
 
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+150 tests across 6 suites, covering the validation rules one at a time, the
+HTML5 constraint attributes, session persistence, the reducer, the dropdown's
+keyboard behaviour, routing, and the booking API being unavailable.
