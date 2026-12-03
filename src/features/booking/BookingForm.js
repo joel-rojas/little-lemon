@@ -250,7 +250,7 @@ export default function BookingForm({ availableTimes = [], dispatch, submitForm 
         </p>
       )}
 
-      <Button type="submit" size="md" disabled={!isValid}>
+      <Button type="submit" size="md" disabled={!isValid} aria-label="On Click">
         Make Your reservation
       </Button>
     </form>
