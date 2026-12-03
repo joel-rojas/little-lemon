@@ -28,7 +28,7 @@
   font-size: var(--fs-display);
   line-height: var(--lh-display);
   font-weight: var(--fw-medium);
-  color: var(--color-yellow);
+  color: var(--color-yellow-text);
   margin: 0;
 }
 

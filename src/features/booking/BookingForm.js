@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Button from "../../shared/ui/button/button";
 import Dropdown from "../../shared/ui/dropdown/dropdown";
 import GlassesIcon from "../../shared/icons/GlassesIcon";
@@ -69,6 +69,8 @@ export default function BookingForm({ availableTimes = [], dispatch, submitForm 
   const [guests, setGuests] = useState(restored?.guests ?? 1);
   const [occasion, setOccasion] = useState(restored?.occasion ?? "");
 
+  const [timesNotice, setTimesNotice] = useState("");
+  const isFirstTimes = useRef(true);
   const [touched, setTouched] = useState({});
   const [dirty, setDirty] = useState(false);
   const [hasSubmitted, setHasSubmitted] = useState(false);
@@ -82,6 +84,18 @@ export default function BookingForm({ availableTimes = [], dispatch, submitForm 
       setTime(availableTimes[0] ?? "");
     }
   }, [availableTimes, time]);
+
+  useEffect(() => {
+    if (isFirstTimes.current) {
+      isFirstTimes.current = false;
+      return;
+    }
+    setTimesNotice(
+      availableTimes.length
+        ? `${availableTimes.length} times available on the date you chose.`
+        : "No times available on the date you chose."
+    );
+  }, [availableTimes]);
 
   useEffect(() => {
     writeBooking({ date, time, guests, occasion });
@@ -167,6 +181,8 @@ export default function BookingForm({ availableTimes = [], dispatch, submitForm 
           <p className="booking-form__error" id="res-date-error">{errorFor("date")}</p>
         )}
       </div>
+
+      <p className="visually-hidden" role="status">{timesNotice}</p>
 
       <div className="booking-form__field">
         <Dropdown
