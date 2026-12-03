@@ -4,7 +4,7 @@ const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const LENGTH = 6;
 
 function secureRandom() {
-  const crypto = globalThis.crypto;
+  const crypto = typeof window === "undefined" ? undefined : window.crypto;
   if (crypto?.getRandomValues) {
     const values = new Uint32Array(1);
     crypto.getRandomValues(values);
