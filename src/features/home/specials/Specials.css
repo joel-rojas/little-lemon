@@ -112,7 +112,7 @@
   text-decoration: underline;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 940px) {
   .specials__head {
     flex-direction: row;
     align-items: center;
