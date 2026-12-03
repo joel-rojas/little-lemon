@@ -3,7 +3,8 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import App from "../../app/App";
-import BookingForm, { today, validateBooking } from "./BookingForm";
+import BookingForm, { stillNeeded, today, validateBooking } from "./BookingForm";
+import { createReference } from "./bookingReference";
 import { initializeTimes, updateTimes } from "./BookingPage";
 
 const TIMES = ["18:00", "19:00", "20:00"];
@@ -38,7 +39,10 @@ const dateField = () => screen.getByLabelText(/choose date/i);
 const guestsField = () => screen.getByLabelText(/number of guests/i);
 const timeField = () => screen.getByRole("combobox", { name: /choose time/i });
 const occasionField = () => screen.getByRole("combobox", { name: /occasion/i });
-const submitButton = () => screen.getByRole("button", { name: /on click/i });
+const submitButton = () =>
+  screen.getByRole("button", { name: /make your reservation/i });
+const nameField = () => screen.getByLabelText(/name for the booking/i);
+const emailField = () => screen.getByLabelText(/email for your confirmation/i);
 
 function pick(field, option) {
   userEvent.click(field);
@@ -47,6 +51,11 @@ function pick(field, option) {
 
 function setDate(value) {
   fireEvent.change(dateField(), { target: { value } });
+}
+
+function fillDetails(name = "Ada Lovelace", email = "ada@example.com") {
+  fireEvent.change(nameField(), { target: { value: name } });
+  fireEvent.change(emailField(), { target: { value: email } });
 }
 
 function setGuests(value) {
@@ -65,7 +74,9 @@ describe("BookingForm", () => {
     expect(screen.getByText("Choose time")).toBeInTheDocument();
     expect(screen.getByText("Number of guests")).toBeInTheDocument();
     expect(screen.getByText("Occasion")).toBeInTheDocument();
-    expect(screen.getByText("Make Your reservation")).toBeInTheDocument();
+    expect(screen.getByText("Name for the booking")).toBeInTheDocument();
+    expect(screen.getByText("Email for your confirmation")).toBeInTheDocument();
+    expect(screen.getByText("Make your reservation")).toBeInTheDocument();
   });
 
   test("renders every reservation field", () => {
@@ -74,7 +85,15 @@ describe("BookingForm", () => {
     expect(timeField()).toBeInTheDocument();
     expect(guestsField()).toHaveAttribute("type", "number");
     expect(occasionField()).toBeInTheDocument();
+    expect(nameField()).toHaveAttribute("autocomplete", "name");
+    expect(emailField()).toHaveAttribute("type", "email");
+    expect(emailField()).toHaveAttribute("autocomplete", "email");
     expect(submitButton()).toHaveAttribute("type", "submit");
+  });
+
+  test("does not choose a time for the guest", () => {
+    renderForm({ availableTimes: TIMES });
+    expect(timeField()).toHaveTextContent("Select time");
   });
 
   test("the guest count is bounded", () => {
@@ -126,7 +145,7 @@ describe("BookingForm", () => {
     });
   });
 
-  test("drops a selected time that the new list no longer offers", () => {
+  test("clears a chosen time the new date does not offer, and says so", () => {
     const { rerender } = renderForm({ availableTimes: ["18:00", "19:00"] });
     pick(timeField(), "19:00");
     expect(timeField()).toHaveTextContent("19:00");
@@ -137,7 +156,31 @@ describe("BookingForm", () => {
       </MemoryRouter>
     );
 
-    expect(timeField()).toHaveTextContent("20:00");
+    // Not swapped for a time the guest never picked.
+    expect(timeField()).toHaveTextContent("Select time");
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "19:00 is not available on the date you chose, so please choose another time. 2 times available on the date you chose."
+    );
+    expect(timeField()).toHaveAttribute(
+      "aria-describedby",
+      expect.stringContaining("res-time-notice")
+    );
+  });
+
+  test("keeps a chosen time the new date still offers, and counts the times", () => {
+    const { rerender } = renderForm({ availableTimes: ["18:00", "19:00"] });
+    pick(timeField(), "19:00");
+
+    rerender(
+      <MemoryRouter future={ROUTER_FUTURE}>
+        <BookingForm availableTimes={["19:00", "21:00", "22:00"]} />
+      </MemoryRouter>
+    );
+
+    expect(timeField()).toHaveTextContent("19:00");
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "3 times available on the date you chose."
+    );
   });
 
   test("hands a valid booking to submitForm", () => {
@@ -148,6 +191,7 @@ describe("BookingForm", () => {
     pick(timeField(), "20:00");
     setGuests("4");
     pick(occasionField(), "Anniversary");
+    fillDetails("  Ada Lovelace ", " ada@example.com ");
     userEvent.click(submitButton());
 
     expect(submitForm).toHaveBeenCalledWith({
@@ -155,24 +199,40 @@ describe("BookingForm", () => {
       time: "20:00",
       guests: 4,
       occasion: "Anniversary",
+      name: "Ada Lovelace",
+      email: "ada@example.com",
     });
   });
 
-  test("refuses a booking with no occasion", () => {
+  test("refuses a booking with no occasion and says it is still needed", () => {
     const submitForm = jest.fn();
     renderForm({ availableTimes: TIMES, submitForm });
 
     setDate(FUTURE_DATE);
+    pick(timeField(), "19:00");
+    fillDetails();
 
-    expect(screen.getByText("Choose an occasion.")).toBeInTheDocument();
     expect(submitButton()).toBeDisabled();
+    expect(submitButton()).toHaveAccessibleDescription(
+      "To make your reservation, we still need an occasion."
+    );
     expect(submitForm).not.toHaveBeenCalled();
+  });
+
+  test("does not flag a field the guest has not reached yet", () => {
+    renderForm({ availableTimes: TIMES, submitForm: jest.fn() });
+
+    setDate(FUTURE_DATE);
+
+    expect(screen.queryByText("Choose an occasion.")).not.toBeInTheDocument();
+    expect(occasionField()).not.toHaveAttribute("aria-invalid");
   });
 
   test("marks the occasion dropdown and points at its message", () => {
     renderForm({ availableTimes: TIMES, submitForm: jest.fn() });
 
     setDate(FUTURE_DATE);
+    fireEvent.submit(form());
 
     expect(occasionField()).toHaveAttribute("aria-invalid", "true");
     expect(occasionField()).toHaveAttribute("aria-describedby", "occasion-error");
@@ -185,6 +245,9 @@ describe("BookingForm", () => {
     renderForm({ availableTimes: TIMES, submitForm: jest.fn() });
 
     setDate(FUTURE_DATE);
+    pick(timeField(), "19:00");
+    fillDetails();
+    fireEvent.submit(form());
     expect(screen.getByText("Choose an occasion.")).toBeInTheDocument();
 
     pick(occasionField(), "Birthday");
@@ -197,7 +260,9 @@ describe("BookingForm", () => {
     renderForm({ availableTimes: TIMES, submitForm: () => false });
 
     setDate(FUTURE_DATE);
+    pick(timeField(), "19:00");
     pick(occasionField(), "Birthday");
+    fillDetails();
     userEvent.click(submitButton());
 
     expect(screen.getByRole("alert")).toHaveTextContent(
@@ -242,7 +307,12 @@ describe("HTML5 validation attributes", () => {
     expect(time).toHaveAttribute("aria-expanded", "false");
     expect(time).toHaveAttribute("aria-controls", "res-time-list");
     expect(document.querySelector('input[type="hidden"][name="res-time"]'))
-      .toHaveValue(TIMES[0]);
+      .toHaveValue("");
+
+    pick(time, TIMES[1]);
+
+    expect(document.querySelector('input[type="hidden"][name="res-time"]'))
+      .toHaveValue(TIMES[1]);
   });
 
   test("the occasion field carries the combobox attributes and posts its value", () => {
@@ -270,10 +340,18 @@ describe("HTML5 validation attributes", () => {
     expect(submitButton()).toHaveAttribute("type", "submit");
   });
 
-  test("the submit button carries the aria-label the brief asks for", () => {
+  test("the submit button carries an aria-label that matches its text", () => {
     renderForm();
-    expect(submitButton()).toHaveAttribute("aria-label", "On Click");
-    expect(submitButton()).toHaveTextContent("Make Your reservation");
+    // The brief asks for an aria-label; it repeats the visible text so the
+    // accessible name is the one sighted users see (WCAG 2.5.3).
+    expect(submitButton()).toHaveAttribute("aria-label", "Make your reservation");
+    expect(submitButton()).toHaveTextContent("Make your reservation");
+  });
+
+  test("the name and email fields are required", () => {
+    renderForm();
+    expect(nameField()).toBeRequired();
+    expect(emailField()).toBeRequired();
   });
 });
 
@@ -287,18 +365,46 @@ describe("BookingForm validation", () => {
     expect(submitForm).not.toHaveBeenCalled();
 
     setDate(FUTURE_DATE);
+    pick(timeField(), "19:00");
+    pick(occasionField(), "Birthday");
     expect(submitButton()).toBeDisabled();
 
-    pick(occasionField(), "Birthday");
+    fillDetails();
 
     expect(submitButton()).toBeEnabled();
+  });
+
+  test("says what is still needed while the button is disabled", () => {
+    renderForm({ availableTimes: TIMES });
+
+    expect(submitButton()).toBeDisabled();
+    expect(submitButton()).toHaveAttribute("aria-describedby", "booking-form-missing");
+    expect(document.getElementById("booking-form-missing")).toHaveTextContent(
+      "To make your reservation, we still need a date, a time, an occasion, your name and your email."
+    );
+
+    setDate(FUTURE_DATE);
+    pick(timeField(), "19:00");
+    pick(occasionField(), "Birthday");
+    fillDetails("Ada", "not-an-email");
+
+    expect(document.getElementById("booking-form-missing")).toHaveTextContent(
+      "To make your reservation, we still need a valid email."
+    );
+
+    fillDetails();
+
+    expect(document.getElementById("booking-form-missing")).not.toBeInTheDocument();
+    expect(submitButton()).not.toHaveAttribute("aria-describedby");
   });
 
   test("disables submit again when a field is made invalid", () => {
     renderForm({ availableTimes: TIMES, submitForm: jest.fn() });
 
     setDate(FUTURE_DATE);
+    pick(timeField(), "19:00");
     pick(occasionField(), "Birthday");
+    fillDetails();
     expect(submitButton()).toBeEnabled();
 
     setGuests("11");
@@ -340,7 +446,26 @@ describe("BookingForm validation", () => {
     userEvent.click(submitButton());
 
     expect(submitForm).not.toHaveBeenCalled();
-    expect(screen.getByText("Choose between 1 and 10 guests.")).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "We take online bookings for up to 10 guests. For a larger group, please call us on +1 (123) 456-7890."
+      )
+    ).toBeInTheDocument();
+  });
+
+  test("points a larger group to the phone from the guest field", () => {
+    renderForm({ availableTimes: TIMES });
+
+    expect(guestsField()).toHaveAttribute(
+      "aria-describedby",
+      expect.stringContaining("guests-hint")
+    );
+    const hint = document.getElementById("guests-hint");
+    expect(hint).toHaveTextContent("Up to 10 guests online.");
+    expect(within(hint).getByRole("link", { name: /456-7890/ })).toHaveAttribute(
+      "href",
+      "tel:+11234567890"
+    );
   });
 
   test("refuses a booking with no time available", () => {
@@ -348,7 +473,7 @@ describe("BookingForm validation", () => {
     renderForm({ availableTimes: [], submitForm });
 
     setDate(FUTURE_DATE);
-    userEvent.click(submitButton());
+    fireEvent.submit(form());
 
     expect(submitForm).not.toHaveBeenCalled();
     expect(screen.getByText("Choose a time.")).toBeInTheDocument();
@@ -398,6 +523,8 @@ describe("validateBooking", () => {
     time: "20:00",
     guests: 4,
     occasion: "Anniversary",
+    name: "Ada Lovelace",
+    email: "ada@example.com",
   };
 
   test("passes a complete booking", () => {
@@ -501,15 +628,82 @@ describe("validateBooking", () => {
 
   test("reports every problem at once, not just the first", () => {
     const errors = validateBooking(
-      { date: "", time: "", guests: 99, occasion: "" },
+      { date: "", time: "", guests: 99, occasion: "", name: "", email: "" },
       TIMES
     );
     expect(Object.keys(errors).sort()).toEqual([
       "date",
+      "email",
       "guests",
+      "name",
       "occasion",
       "time",
     ]);
+  });
+
+  describe("the name rule", () => {
+    test.each([[""], ["   "], [undefined]])("rejects a name of %p", (name) => {
+      expect(validateBooking({ ...valid, name }, TIMES).name).toBe(
+        "Tell us the name for the booking."
+      );
+    });
+  });
+
+  describe("the email rule", () => {
+    test("rejects an empty email", () => {
+      expect(validateBooking({ ...valid, email: "" }, TIMES).email).toBe(
+        "Tell us where to send your confirmation."
+      );
+    });
+
+    test.each([["ada"], ["ada@"], ["ada@example"], ["ada @example.com"]])(
+      "rejects %p",
+      (email) => {
+        expect(validateBooking({ ...valid, email }, TIMES).email).toBe(
+          "Enter an email address like name@example.com."
+        );
+      }
+    );
+
+    test("accepts an address with spaces around it", () => {
+      expect(
+        validateBooking({ ...valid, email: " ada@example.com " }, TIMES).email
+      ).toBeUndefined();
+    });
+  });
+
+  describe("the guest messages", () => {
+    test("send a group over 10 to the phone", () => {
+      expect(validateBooking({ ...valid, guests: 12 }, TIMES).guests).toBe(
+        "We take online bookings for up to 10 guests. For a larger group, please call us on +1 (123) 456-7890."
+      );
+    });
+
+    test("ask for a whole number from 1 for anything else", () => {
+      expect(validateBooking({ ...valid, guests: 0 }, TIMES).guests).toBe(
+        "Choose between 1 and 10 guests."
+      );
+    });
+  });
+});
+
+describe("stillNeeded", () => {
+  test("is empty when nothing is missing", () => {
+    expect(stillNeeded({}, {})).toBe("");
+  });
+
+  test("names one missing item on its own", () => {
+    expect(stillNeeded({ occasion: "x" }, { occasion: "" })).toBe(
+      "To make your reservation, we still need an occasion."
+    );
+  });
+
+  test("asks for a fix, not a value, when a field is filled in but wrong", () => {
+    expect(
+      stillNeeded({ guests: "x", email: "x" }, { guests: 14, email: "ada@" })
+    ).toBe(
+      "To make your reservation, we still need a guest count from 1 to 10 and a valid email."
+    );
   });
 });
 
@@ -519,6 +713,8 @@ describe("BookingForm persistence", () => {
     time: "19:00",
     guests: 3,
     occasion: "Birthday",
+    name: "Ada Lovelace",
+    email: "ada@example.com",
   };
 
   function store(booking) {
@@ -533,6 +729,8 @@ describe("BookingForm persistence", () => {
     expect(timeField()).toHaveTextContent("19:00");
     expect(guestsField()).toHaveValue(3);
     expect(occasionField()).toHaveTextContent("Birthday");
+    expect(nameField()).toHaveValue("Ada Lovelace");
+    expect(emailField()).toHaveValue("ada@example.com");
   });
 
   test("keeps a restored time that the list still offers", () => {
@@ -554,6 +752,8 @@ describe("BookingForm persistence", () => {
       time: "20:00",
       guests: "4",
       occasion: "Anniversary",
+      name: "",
+      email: "",
     });
   });
 
@@ -629,6 +829,25 @@ describe("the booking page", () => {
     expect(options.map((o) => o.textContent)).toEqual(["21:00", "21:30"]);
   });
 
+  test("states the booking rules before the form", () => {
+    renderBookingPage();
+    const facts = screen.getByRole("list", { name: /good to know/i });
+    expect(facts).toHaveTextContent("Online bookings are for 1 to 10 guests.");
+    expect(facts).toHaveTextContent("depend on the date you choose");
+    expect(facts).toHaveTextContent("at least two hours ahead");
+  });
+
+  test("answers common booking questions", () => {
+    renderBookingPage();
+    const help = screen.getByRole("region", { name: /booking questions/i });
+    expect(within(help).getByText("How do I change or cancel my reservation?"))
+      .toBeInTheDocument();
+    expect(within(help).getByText("Can I book for more than 10 people?"))
+      .toBeInTheDocument();
+    expect(within(help).getAllByRole("link", { name: /456-7890/ })[0])
+      .toHaveAttribute("href", "tel:+11234567890");
+  });
+
   test("submits the reservation and shows the confirmation", () => {
     renderBookingPage();
 
@@ -636,6 +855,7 @@ describe("the booking page", () => {
     pick(timeField(), "20:00");
     setGuests("4");
     pick(occasionField(), "Anniversary");
+    fillDetails();
     userEvent.click(submitButton());
 
     expect(submitAPI).toHaveBeenCalledWith({
@@ -643,6 +863,8 @@ describe("the booking page", () => {
       time: "20:00",
       guests: 4,
       occasion: "Anniversary",
+      name: "Ada Lovelace",
+      email: "ada@example.com",
     });
     expect(
       screen.getByRole("heading", { level: 1, name: /your table is booked/i })
@@ -651,13 +873,19 @@ describe("the booking page", () => {
     expect(screen.getByText("20:00")).toBeInTheDocument();
     expect(screen.getByText("4")).toBeInTheDocument();
     expect(screen.getByText("Anniversary")).toBeInTheDocument();
+    // The confirmation now matches what was actually collected.
+    expect(screen.getByText("ada@example.com")).toBeInTheDocument();
+    // In the summary, and again where it says to quote it when calling.
+    expect(screen.getAllByText(/^LL-[A-Z2-9]{6}$/)).toHaveLength(2);
   });
 
   test("clears the stored booking once the reservation is made", () => {
     renderBookingPage();
 
     setDate(FUTURE_DATE);
+    pick(timeField(), "19:00");
     pick(occasionField(), "Birthday");
+    fillDetails();
     expect(sessionStorage.getItem("littleLemon.booking")).not.toBeNull();
 
     userEvent.click(submitButton());
@@ -682,12 +910,24 @@ describe("the booking page", () => {
     renderBookingPage();
 
     setDate(FUTURE_DATE);
+    pick(timeField(), "19:00");
     pick(occasionField(), "Birthday");
+    fillDetails();
     userEvent.click(submitButton());
 
     expect(screen.getByRole("alert")).toBeInTheDocument();
     expect(
       screen.getByRole("heading", { level: 1, name: /reserve a table/i })
     ).toBeInTheDocument();
+  });
+});
+
+describe("createReference", () => {
+  test("makes a short LL- code from unambiguous characters", () => {
+    expect(createReference()).toMatch(/^LL-[A-HJ-NP-Z2-9]{6}$/);
+  });
+
+  test("uses the random source it is given", () => {
+    expect(createReference(() => 0)).toBe("LL-AAAAAA");
   });
 });

@@ -65,3 +65,24 @@
 .booking-form .dropdown__trigger[aria-invalid="true"] {
   box-shadow: 0 0 0 2px var(--color-error), 0 4px 4px rgb(0 0 0 / 25%);
 }
+
+/* Help text beside a field or the submit button. Charcoal on white keeps it
+   readable (12.6:1); it is quieter than an error, not fainter. */
+.booking-form__hint {
+  margin: 0;
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+  color: var(--color-charcoal);
+}
+
+.booking-form__hint a,
+.booking-form__error a {
+  color: inherit;
+  text-decoration: underline;
+}
+
+/* The time notice is a live region, so it stays in the page; while it has
+   nothing to say it is taken out of the layout so it adds no gap. */
+.booking-form__notice:empty {
+  position: absolute;
+}

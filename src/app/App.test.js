@@ -122,9 +122,53 @@ describe("Routing", () => {
     expect(screen.getByText("Birthday")).toBeInTheDocument();
   });
 
+  test("the confirmation names the guest, the email and the reference", () => {
+    const booking = {
+      date: "2026-12-24",
+      time: "19:30",
+      guests: 4,
+      occasion: "Birthday",
+      name: "Ada Lovelace",
+      email: "ada@example.com",
+      reference: "LL-K7Q2MX",
+    };
+    renderAt("/reservations/confirmed", { booking });
+
+    expect(screen.getByText(/thank you, ada lovelace/i)).toBeInTheDocument();
+    expect(screen.getByText("ada@example.com")).toBeInTheDocument();
+    expect(screen.getAllByText("LL-K7Q2MX").length).toBeGreaterThan(0);
+  });
+
+  test("the confirmation offers a way to change or cancel", () => {
+    const booking = {
+      date: "2026-12-24",
+      time: "19:30",
+      guests: 4,
+      occasion: "Birthday",
+      name: "Ada Lovelace",
+      reference: "LL-K7Q2MX",
+    };
+    renderAt("/reservations/confirmed", { booking });
+
+    const change = screen.getByRole("region", { name: /change or cancel/i });
+    expect(within(change).getByRole("link", { name: /456-7890/ })).toHaveAttribute(
+      "href",
+      "tel:+11234567890"
+    );
+    const email = within(change).getByRole("link", {
+      name: /email us with this booking filled in/i,
+    });
+    const href = email.getAttribute("href");
+    expect(href).toMatch(/^mailto:info@littlelemon\.com\?subject=/);
+    expect(decodeURIComponent(href)).toContain("Change or cancel reservation LL-K7Q2MX");
+    expect(decodeURIComponent(href)).toContain("Date: 2026-12-24");
+  });
+
   test("the confirmation still renders when opened directly", () => {
     renderAt("/reservations/confirmed");
     expect(screen.queryByRole("definition")).not.toBeInTheDocument();
+    // With no booking to describe, it does not claim an email was sent.
+    expect(screen.queryByText(/sending the details/i)).not.toBeInTheDocument();
   });
 
   // Derived from NAV_LINKS: a nav entry with no route fails here, not later.
