@@ -70,3 +70,82 @@
     grid-template-columns: max-content 1fr;
   }
 }
+
+/* ---- Before you book --------------------------------------------------- */
+
+.booking__facts {
+  max-width: 55ch;
+  margin: 0;
+  padding-left: 1.25em;
+  display: grid;
+  gap: var(--space-3xs);
+  color: var(--color-charcoal);
+  list-style: disc;
+}
+
+/* ---- Booking questions ------------------------------------------------- */
+
+.booking__help {
+  max-width: 55ch;
+  display: grid;
+  gap: var(--space-2xs);
+}
+
+.booking__help-title {
+  margin: 0 0 var(--space-2xs);
+  color: var(--color-green);
+  font-size: var(--fs-card-title);
+  line-height: 1.2;
+}
+
+.booking__help details {
+  border-radius: var(--radius-12);
+  background-color: var(--color-cream);
+}
+
+/* Left as display: list-item so the browser's open/closed triangle stays. */
+.booking__help summary {
+  min-height: 44px;
+  padding: var(--space-xs) var(--space-sm);
+  font-weight: var(--fw-bold);
+  cursor: pointer;
+}
+
+.booking__help summary:focus-visible {
+  outline: 3px solid var(--color-green);
+  outline-offset: 2px;
+}
+
+.booking__help details p {
+  margin: 0;
+  padding: 0 var(--space-sm) var(--space-sm);
+}
+
+.booking__help a,
+.booking__confirmation a:not(.btn) {
+  text-decoration: underline;
+}
+
+/* ---- Change or cancel, on the confirmation ----------------------------- */
+
+.booking__change {
+  display: grid;
+  gap: var(--space-2xs);
+}
+
+.booking__change-title {
+  margin: 0;
+  color: var(--color-green);
+  font-size: var(--fs-card-title);
+  line-height: 1.2;
+}
+
+.booking__change p {
+  margin: 0;
+}
+
+.booking__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
