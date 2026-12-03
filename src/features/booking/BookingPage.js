@@ -9,17 +9,23 @@ import { createReference } from "./bookingReference";
 import { EMAIL, PHONE } from "../../shared/contact";
 import "./Booking.css";
 
+export function isBookingApiReady() {
+  return typeof fetchAPI === "function" && typeof submitAPI === "function";
+}
+
 export function initializeTimes() {
+  if (typeof fetchAPI !== "function") return [];
   const stored = readBooking();
   const date = stored?.date ? new Date(stored.date) : new Date();
-  return fetchAPI(Number.isNaN(date.getTime()) ? new Date() : date);
+  return fetchAPI(Number.isNaN(date.getTime()) ? new Date() : date) ?? [];
 }
 
 export function updateTimes(availableTimes, action) {
   switch (action.type) {
     case "dateChanged": {
+      if (typeof fetchAPI !== "function") return [];
       const date = new Date(action.date);
-      return Number.isNaN(date.getTime()) ? [] : fetchAPI(date);
+      return Number.isNaN(date.getTime()) ? [] : fetchAPI(date) ?? [];
     }
     default:
       return availableTimes;
@@ -36,8 +42,10 @@ export default function BookingPage() {
     initializeTimes
   );
 
+  const apiReady = isBookingApiReady();
+
   function submitForm(booking) {
-    if (!submitAPI(booking)) return false;
+    if (typeof submitAPI !== "function" || !submitAPI(booking)) return false;
     clearBooking();
     navigate(ROUTES.reservationsConfirmed, {
       state: { booking: { ...booking, reference: createReference() } },
@@ -60,11 +68,20 @@ export default function BookingPage() {
           <li>Need to change or cancel? Let us know at least two hours ahead.</li>
         </ul>
 
-        <BookingForm
-          availableTimes={availableTimes}
-          dispatch={dispatch}
-          submitForm={submitForm}
-        />
+        {apiReady ? (
+          <BookingForm
+            availableTimes={availableTimes}
+            dispatch={dispatch}
+            submitForm={submitForm}
+          />
+        ) : (
+          <p className="booking__unavailable" role="alert">
+            Online booking is unavailable at the moment. Please call us on{" "}
+            <a href={PHONE.href}>{PHONE.label}</a> or email{" "}
+            <a href={EMAIL.href}>{EMAIL.label}</a> and we will book your table
+            for you.
+          </p>
+        )}
 
         <p className="booking__note">
           Prefer to speak to someone? Call us on{" "}

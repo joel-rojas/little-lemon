@@ -149,3 +149,13 @@
   flex-wrap: wrap;
   gap: var(--space-sm);
 }
+
+.booking__unavailable {
+  margin: 0;
+  padding: var(--space-base);
+  border-left: 4px solid var(--color-error);
+  background-color: var(--color-cream);
+  font-size: var(--fs-lead);
+  line-height: var(--lh-lead);
+  color: var(--color-black);
+}
